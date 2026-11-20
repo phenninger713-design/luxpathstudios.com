@@ -1,12 +1,12 @@
 // Builds luxpathstudios.com from the two apps' privacy and support drafts, so the site always
 // says exactly what the drafts say. Run from this folder: node build.mjs
-// Output goes to ./site (the folder GitHub Pages publishes). Nothing here collects anything:
+// Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
 // no scripts, no cookies, no analytics, no outside fonts.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const here = import.meta.dirname;
-const out = path.join(here, 'site');
+const out = path.join(here, 'docs');
 const SUPPORT = 'support@luxpathstudios.com';
 const PUBLISHED = process.env.PUBLISHED ?? 'November 2026';
 
