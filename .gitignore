@@ -1,0 +1,7 @@
+# macOS Finder files
+.DS_Store
+
+# Local secrets, if any are ever added
+.env
+.env.*
+!.env.example
