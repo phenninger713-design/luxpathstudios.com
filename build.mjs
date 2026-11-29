@@ -1,4 +1,4 @@
-// Builds luxpathstudios.com from the two apps' privacy and support drafts, so the site always
+// Builds luxpathstudios.com from the apps' privacy and support drafts, so the site always
 // says exactly what the drafts say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
 // no scripts, no cookies, no analytics, no outside fonts.
@@ -28,6 +28,16 @@ const APPS = [
     icon: path.join(here, '..', 'Worship Path', 'assets', 'images', 'icon.png'),
     color: '#3A6B57',
     dark: '#8FC2AA',
+  },
+  {
+    slug: 'gospel-seed',
+    name: 'Gospel Seed',
+    line: 'Everything Jesus said and did, one short lesson at a time, through the four Gospels.',
+    // The project folder still has the working name, The Good News.
+    draft: path.join(here, '..', 'The Good News', 'docs', 'Privacy policy and support — draft.md'),
+    icon: path.join(here, '..', 'The Good News', 'assets', 'images', 'icon.png'),
+    color: '#5B4B8A',
+    dark: '#B8A9E3',
   },
 ];
 
