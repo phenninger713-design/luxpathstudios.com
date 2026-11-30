@@ -59,3 +59,19 @@ footer { border-top: 1px solid var(--border); padding-top: 12px; padding-bottom:
 /* Each app card's links use that app's color, lighter in dark mode so they stay readable. */
 .app a { color: var(--light); }
 @media (prefers-color-scheme: dark) { .app a { color: var(--dark); } }
+
+/* Today's light (home page): a verse and a table question that change every day by themselves. */
+:root { --glow: #E0951F; --glow-soft: rgba(224, 149, 31, .12); --jesus: #A3242A; }
+@media (prefers-color-scheme: dark) { :root { --glow: #F5B544; --glow-soft: rgba(245, 181, 68, .12); --jesus: #F29A9A; } }
+.today { margin: 22px 0 8px; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--glow); background: linear-gradient(135deg, var(--glow-soft), transparent 65%), var(--surface); }
+.today-label { margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.today-label #today-h { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text); }
+.today-label #today-h::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 10px var(--glow); margin-right: 8px; vertical-align: 1px; }
+#today-date { font-size: 14px; color: var(--muted); }
+.today-verse { margin: 8px 0 14px; padding: 0; }
+.today-verse p { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 23px; line-height: 1.4; text-wrap: pretty; }
+.today-verse.is-jesus p { color: var(--jesus); }
+.today-verse cite { display: block; margin-top: 8px; font-style: normal; font-size: 15px; color: var(--muted); }
+.today-q { margin: 0; padding-top: 12px; border-top: 1px dashed var(--border); }
+.today-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+@media (max-width: 480px) { .today { padding: 18px; } .today-verse p { font-size: 20px; } }
