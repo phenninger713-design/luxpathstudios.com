@@ -112,7 +112,7 @@ ${body}
 </main>
 <footer>
 <p>Lux Path Studios · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
-<p>No accounts, no ads, no tracking. This site sets no cookies and collects nothing.</p>
+<p>This site sets no cookies and collects nothing.</p>
 </footer>
 </body>
 </html>
@@ -191,9 +191,13 @@ fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
     title: 'Lux Path Studios',
-    description: 'Free, private apps that help people pray, grow in faith and share it with others.',
+    description: 'Apps that help you walk with Jesus, grow as a family and keep becoming who God made you to be, a few minutes a day.',
     body: `<h1>Lux Path Studios</h1>
-<p class="lead">Free, private apps that help people pray, grow in faith and share it with others. No accounts, no ads and no tracking: what you write stays on your phone.</p>
+<p class="lead">Light for the path, one day at a time. We make apps that help you walk with Jesus, grow closer as a family and keep becoming who God made you to be, a few minutes a day.</p>
+<div class="mission">
+<p>Everything we make starts with faith in Jesus and is built for real life: clear enough for a child, honest enough for hard questions, and short enough to fit a busy day. We respect your time and your privacy. Our apps are designed to send you back to your life, your family and your church, not to keep you staring at a screen.</p>
+<p class="motto">The name comes from Psalm 119:105: “Your word is a lamp to my feet, and a light for my path.” <em>Lux</em> is Latin for light.</p>
+</div>
 ${today}
 <script src="today.js" defer></script>
 ${cards}

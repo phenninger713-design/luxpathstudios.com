@@ -75,3 +75,8 @@ footer { border-top: 1px solid var(--border); padding-top: 12px; padding-bottom:
 .today-q { margin: 0; padding-top: 12px; border-top: 1px dashed var(--border); }
 .today-note { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 @media (max-width: 480px) { .today { padding: 18px; } .today-verse p { font-size: 20px; } }
+
+/* Mission (home page) */
+.mission p { margin: 10px 0; }
+.mission .motto { color: var(--muted); font-size: 15px; }
+.mission .motto em { font-style: italic; }
