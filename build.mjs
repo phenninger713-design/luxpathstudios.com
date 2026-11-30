@@ -191,15 +191,15 @@ fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
     title: 'Lux Path Studios',
-    description: 'Apps that help people grow in what they know, how they live and the relationships that matter most. Built on faith, made for real life.',
+    description: 'Apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Built on faith in Jesus Christ.',
     body: `<h1>Lux Path Studios</h1>
-<p class="lead">Light for the path, one day at a time. We make apps that help people grow: in what they know, in how they live, and in the relationships that matter most. A few good minutes a day, built to make real life better.</p>
+<p class="lead">Light for the path, one day at a time. We make apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Whatever we make, it should leave you better off than it found you.</p>
 <h2 class="values-h">What we stand for</h2>
 <ul class="values">
-<li><strong>Faith first.</strong> Lux Path Studios is built on faith in Jesus Christ. It shapes what we make, how we treat the people who use it, and why we do this at all. Some of our apps are about faith; every one of them is built on it.</li>
-<li><strong>Family.</strong> We make things that parents, kids and grandparents can enjoy and learn from together.</li>
-<li><strong>Growth.</strong> Small steps, taken every day, add up: in knowledge, in character, in skill and in confidence.</li>
-<li><strong>Honesty and respect.</strong> Clear words, no tricks, and real care for your time and your privacy. Our apps are made to send you back to your life, not to keep you on a screen.</li>
+<li><strong>Faith first.</strong> Lux Path Studios is built on faith in Jesus Christ. It shapes what we make, how we treat the people who use it, and why we do this at all. Some of what we make is about faith; all of it is built on it.</li>
+<li><strong>Good for you.</strong> Some of what we make teaches, some helps you get things done, and some is just fun. All of it should make your day better.</li>
+<li><strong>Safe for the whole family.</strong> Nothing you’d be uncomfortable letting your kids see, and plenty you can enjoy together.</li>
+<li><strong>Honesty and respect.</strong> Clear words, no tricks to keep you hooked, and real care for your time and your privacy.</li>
 </ul>
 <p class="motto">Our name comes from Psalm 119:105: “Your word is a lamp to my feet, and a light for my path.” <em>Lux</em> is Latin for light.</p>
 ${today}
