@@ -1,9 +1,11 @@
 // Builds luxpathstudios.com from the apps' privacy and support drafts, so the site always
 // says exactly what the drafts say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
-// no scripts, no cookies, no analytics, no outside fonts.
+// no cookies, no analytics, no outside fonts or scripts. The one script, on the Advent page
+// (advent.js), only remembers lit lanterns in the visitor's own browser and sends nothing.
 import fs from 'node:fs';
 import path from 'node:path';
+import { YEAR, WEEKS, DAYS } from './advent.mjs';
 
 const here = import.meta.dirname;
 const out = path.join(here, 'docs');
@@ -155,6 +157,85 @@ const cards = APPS.map(
 </section>`,
 ).join('\n');
 
+// The Advent Path: one page, one section per day. Works without its script; the script only
+// marks today, folds later days and remembers lit lanterns in the visitor's browser.
+const dayDate = (d) => new Date(`${YEAR}-${d.date}T12:00:00Z`);
+const longDate = (d) => dayDate(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const shortDate = (d) => dayDate(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+const iso = (d) => `${YEAR}-${d.date}`;
+const lantern = '<svg viewBox="0 0 24 32" aria-hidden="true"><path class="lf" d="M12 9c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/><path class="lc" d="M8 4h8M12 1v3M6 6h12l1 22H5z"/></svg>';
+const weekOrder = Object.keys(WEEKS);
+
+const strip = weekOrder
+  .map((w) => {
+    const items = DAYS.filter((d) => d.week === w)
+      .map((d) => `<li><a class="adv-lantern" data-date="${iso(d)}" href="#d-${d.date}" title="Day ${DAYS.indexOf(d) + 1}: ${esc(d.title)}">${lantern}<span>${dayDate(d).getUTCDate()}</span></a></li>`)
+      .join('');
+    return `<li class="adv-wk"><span>${esc(WEEKS[w].name)}</span><ol>${items}</ol></li>`;
+  })
+  .join('');
+
+const weeksHtml = weekOrder
+  .map((w, wi) => {
+    const wk = WEEKS[w];
+    const days = DAYS.filter((d) => d.week === w)
+      .map((d) => {
+        const n = DAYS.indexOf(d) + 1;
+        return `<article class="adv-day" id="d-${d.date}" data-date="${iso(d)}" data-label="${shortDate(d)}">
+<p class="adv-when"><span>Day ${n}</span> · <time datetime="${iso(d)}">${longDate(d)}</time></p>
+<h3>${esc(d.title)}</h3>
+<div class="adv-body">
+<blockquote class="adv-verse${d.jesus ? ' adv-jesus' : ''}"><p>${esc(d.text)}</p><cite>${esc(d.ref)} (WEB)</cite></blockquote>
+<p>${esc(d.thought)}</p>
+<p><strong>Do together:</strong> ${esc(d.together)}</p>
+<p><strong>Sing:</strong> ${esc(d.carol)}</p>
+<button class="adv-light" type="button" hidden>Light this lantern</button>
+</div>
+</article>`;
+      })
+      .join('\n');
+    const label = w === 'christmas' ? 'Christmas Day' : `Week ${wi + 1}`;
+    return `<section class="adv-week" id="${w}">
+<h2><span>${label}</span> ${esc(wk.name)}</h2>
+<p class="adv-wkline">${esc(wk.candle)} · ${esc(wk.line)}</p>
+${days}
+</section>`;
+  })
+  .join('\n');
+
+fs.mkdirSync(path.join(out, 'advent'), { recursive: true });
+fs.copyFileSync(path.join(here, 'advent.js'), path.join(out, 'advent', 'advent.js'));
+fs.writeFileSync(
+  path.join(out, 'advent', 'index.html'),
+  page({
+    title: `The Advent Path ${YEAR} · Lux Path Studios`,
+    description: 'One lantern a day to Christmas: a Bible verse, a short thought, something to do as a family and a carol to sing.',
+    body: `<p class="crumbs"><a href="../">Home</a> › The Advent Path</p>
+<div class="adv-hero">
+<h1>The Advent Path</h1>
+<p class="lead">One lantern a day from ${shortDate(DAYS[0])} to Christmas. Each day has a Bible verse, a short thought, something to do together and a carol to sing. About five minutes, around the table or at bedtime.</p>
+<p class="adv-quote">“Your word is a lamp to my feet, and a light for my path.” <cite>Psalm 119:105</cite></p>
+<p><a id="adv-today" class="adv-go" href="#hope" hidden>Go to today</a></p>
+</div>
+<nav class="adv-strip" aria-label="All ${DAYS.length} days"><p id="adv-count" class="adv-count"></p><ol>${strip}</ol></nav>
+${weeksHtml}
+<p class="adv-note">Bible verses are from the World English Bible, which is in the public domain. Lanterns you light are remembered only in this browser; nothing is sent anywhere.</p>
+<script src="advent.js" defer></script>`,
+    color: '#5B4B8A',
+    dark: '#B8A9E3',
+    depth: 1,
+  }),
+);
+
+// The home page shows the Advent banner from mid-November to Epiphany (6 January). Rebuild after
+// that and it disappears by itself; the Advent page stays up.
+const built = new Date();
+const monthDay = (built.getMonth() + 1) * 100 + built.getDate();
+const adventBanner =
+  monthDay >= 1115 || monthDay <= 106
+    ? `<a class="adv-banner" href="advent/">${lantern}<span><strong>The Advent Path is here.</strong> One lantern a day to Christmas: a verse, a thought, something to do together and a carol. Walk it with your family →</span></a>`
+    : '';
+
 fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
@@ -162,6 +243,7 @@ fs.writeFileSync(
     description: 'Free, private apps that help people pray, grow in faith and share it with others.',
     body: `<h1>Lux Path Studios</h1>
 <p class="lead">Free, private apps that help people pray, grow in faith and share it with others. No accounts, no ads and no tracking: what you write stays on your phone.</p>
+${adventBanner}
 ${cards}
 <p>Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`,
     color: '#2F6F8F',
@@ -182,4 +264,4 @@ fs.writeFileSync(
   }).replace('href="./style.css"', 'href="/style.css"').replace('href="./">Lux', 'href="/">Lux'),
 );
 
-console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 2, 'pages.');
+console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 3, 'pages', adventBanner ? '(Advent banner on the home page).' : '(no Advent banner this time of year).');
