@@ -4,4 +4,7 @@ The website for Lux Path Studios: a home page and each app's privacy policy and 
 
 - The pages are built from each app's `docs/Privacy policy and support — draft.md` by `node build.mjs`, so the site always says what the drafts say. Edit the drafts, then rebuild.
 - `docs/` is what GitHub Pages publishes (Settings › Pages › Deploy from a branch › main › /docs) (with `CNAME` for luxpathstudios.com).
-- Nothing on the site collects anything: no scripts, no cookies, no analytics, no outside fonts.
+- **Today's light** on the home page shows a verse (World English Bible, public domain) and a question for the family table. They change every day by themselves and cycle through the lists in `today.mjs`, so the site needs no upkeep. Add entries there and rebuild if you ever want more.
+- **When a new app comes out:** add it to `APPS` in `build.mjs` (with its privacy-and-support draft and icon), rebuild, check, push. That's the only regular job.
+- Nothing on the site collects anything: no cookies, no analytics, no outside fonts or scripts. The one script, `today.js` on the home page, only picks the day's verse and question; it stores and sends nothing.
+- Saved for later on the `plans/advent-and-daily-site` branch (not live): the Advent Path and the bigger Lux Path Daily concept. See `plans/README.md` there.

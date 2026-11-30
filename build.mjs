@@ -1,9 +1,11 @@
 // Builds luxpathstudios.com from the apps' privacy and support drafts, so the site always
 // says exactly what the drafts say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
-// no scripts, no cookies, no analytics, no outside fonts.
+// no cookies, no analytics, no outside fonts or scripts. The one script, today.js on the home page,
+// only picks today's verse and question from the list in today.mjs; it stores and sends nothing.
 import fs from 'node:fs';
 import path from 'node:path';
+import { VERSES, QUESTIONS } from './today.mjs';
 
 const here = import.meta.dirname;
 const out = path.join(here, 'docs');
@@ -155,6 +157,36 @@ const cards = APPS.map(
 </section>`,
 ).join('\n');
 
+// Today's light: the page shows the first verse and question; today.js swaps in the day's pair.
+// The pick is days since 1 Jan 2000 (the visitor's own date), so it changes at their midnight.
+fs.writeFileSync(
+  path.join(out, 'today.js'),
+  `// Picks today's verse and question for the home page. Stores nothing and sends nothing.
+// Built from today.mjs by build.mjs; edit that file, not this one.
+(function () {
+  var V = ${JSON.stringify(VERSES)};
+  var Q = ${JSON.stringify(QUESTIONS)};
+  var now = new Date();
+  var day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2000, 0, 1)) / 86400000);
+  var v = V[day % V.length], q = Q[day % Q.length];
+  var box = document.getElementById('today');
+  if (!box) return;
+  box.querySelector('.today-verse').classList.toggle('is-jesus', !!v.jesus);
+  document.getElementById('today-text').textContent = v.text;
+  document.getElementById('today-ref').textContent = v.ref + ' (WEB)';
+  document.getElementById('today-q').textContent = q;
+  document.getElementById('today-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+})();
+`,
+);
+const v0 = VERSES[0];
+const today = `<section class="today" id="today" aria-labelledby="today-h">
+<p class="today-label"><span id="today-h">Today’s light</span> <span id="today-date"></span></p>
+<blockquote class="today-verse${v0.jesus ? ' is-jesus' : ''}"><p id="today-text">${esc(v0.text)}</p><cite id="today-ref">${esc(v0.ref)} (WEB)</cite></blockquote>
+<p class="today-q"><strong>For the table tonight:</strong> <span id="today-q">${esc(QUESTIONS[0])}</span></p>
+<p class="today-note">A new verse and question every day. Jesus’ own words are in red.</p>
+</section>`;
+
 fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
@@ -162,6 +194,8 @@ fs.writeFileSync(
     description: 'Free, private apps that help people pray, grow in faith and share it with others.',
     body: `<h1>Lux Path Studios</h1>
 <p class="lead">Free, private apps that help people pray, grow in faith and share it with others. No accounts, no ads and no tracking: what you write stays on your phone.</p>
+${today}
+<script src="today.js" defer></script>
 ${cards}
 <p>Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`,
     color: '#2F6F8F',
@@ -182,4 +216,4 @@ fs.writeFileSync(
   }).replace('href="./style.css"', 'href="/style.css"').replace('href="./">Lux', 'href="/">Lux'),
 );
 
-console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 2, 'pages.');
+console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 2, 'pages;', VERSES.length, 'verses and', QUESTIONS.length, 'questions in the daily cycle.');
