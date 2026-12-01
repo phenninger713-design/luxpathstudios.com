@@ -6,10 +6,15 @@
 // animation once (silently) and adds the "Play with sound" button. Neither stores or sends anything.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { VERSES, QUESTIONS } from './today.mjs';
 
 const here = import.meta.dirname;
 const out = path.join(here, 'docs');
+// Version tags: change whenever the file changes, so browsers fetch the new copy right away
+// instead of a saved one (GitHub Pages lets browsers keep files for 10 minutes).
+const version = (file) => createHash('sha1').update(fs.readFileSync(path.join(here, file))).digest('hex').slice(0, 8);
+const CSS_V = version('style.css'), HERO_V = version('hero.js');
 const SUPPORT = 'support@luxpathstudios.com';
 const PUBLISHED = process.env.PUBLISHED ?? 'November 2026';
 
@@ -116,7 +121,7 @@ function page({ title, description, body, color, dark, depth }) {
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${up}style.css">
+<link rel="stylesheet" href="${up}style.css?v=${CSS_V}">
 <style>:root{--brand:${color}}@media (prefers-color-scheme: dark){:root{--brand:${dark}}}</style>
 </head>
 <body>
@@ -220,13 +225,13 @@ fs.writeFileSync(
     title: 'Lux Path Studios',
     description: 'Apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Built on faith in Jesus Christ.',
     body: `<figure class="hero">
-<video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" aria-label="The Lux Path Studios logo animation">
+<video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" style="max-width:100%;height:auto" aria-label="The Lux Path Studios logo animation">
 <source src="logo-animation.mp4" type="video/mp4">
 </video>
 <button class="hero-sound" id="hero-sound" type="button" hidden>▶ Play with sound</button>
 <figcaption>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</figcaption>
 </figure>
-<script src="hero.js" defer></script>
+<script src="hero.js?v=${HERO_V}" defer></script>
 <h1>Lux Path Studios</h1>
 <p class="lead">Light for the path, one day at a time. We make apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Whatever we make, it should leave you better off than it found you.</p>
 <h2 class="values-h">What we stand for</h2>
@@ -256,7 +261,7 @@ fs.writeFileSync(
     color: '#2F6F8F',
     dark: '#8DBFD6',
     depth: 0,
-  }).replace('href="./style.css"', 'href="/style.css"').replace('href="./">Lux', 'href="/">Lux'),
+  }).replaceAll('="./', '="/').replaceAll('srcset="./', 'srcset="/'),   // the 404 page can show at any depth: use root links
 );
 
 console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 2, 'pages;', VERSES.length, 'verses and', QUESTIONS.length, 'questions in the daily cycle.');
