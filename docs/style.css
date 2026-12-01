@@ -26,7 +26,9 @@ body {
 }
 .top, main, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
 .top { padding-top: 20px; }
-.home { color: var(--text); font-weight: 700; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-size: 20px; }
+.home { color: var(--text); font-weight: 700; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-size: 20px; display: inline-block; }
+.home .logo { display: block; height: 60px; width: auto; }
+.home:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
 main { padding-top: 8px; padding-bottom: 32px; }
 h1 { font-family: Georgia, "Times New Roman", serif; font-size: 34px; line-height: 1.2; margin: 24px 0 8px; }
 h2 { font-family: Georgia, "Times New Roman", serif; font-size: 24px; line-height: 1.25; margin: 28px 0 6px; }

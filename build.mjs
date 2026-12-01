@@ -102,11 +102,24 @@ function page({ title, description, body, color, dark, depth }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<link rel="icon" href="${up}favicon.ico" sizes="any">
+<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
+<link rel="manifest" href="${up}site.webmanifest">
+<meta name="theme-color" content="#121A30">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lux Path Studios">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="https://luxpathstudios.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}style.css">
 <style>:root{--brand:${color}}@media (prefers-color-scheme: dark){:root{--brand:${dark}}}</style>
 </head>
 <body>
-<header class="top"><a class="home" href="${up}">Lux Path Studios</a></header>
+<header class="top"><a class="home" href="${up}"><picture><source srcset="${up}logo-dark.png" media="(prefers-color-scheme: dark)"><img class="logo" src="${up}logo-light.png" alt="Lux Path Studios" width="187" height="60"></picture></a></header>
 <main>
 ${body}
 </main>
@@ -123,6 +136,17 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'images'), { recursive: true });
 fs.copyFileSync(path.join(here, 'style.css'), path.join(out, 'style.css'));
 fs.writeFileSync(path.join(out, 'CNAME'), 'luxpathstudios.com\n');
+
+// Brand files: the logo (light and dark), the favicon set and the link-preview image.
+// Sources come from the Lux Path brand kit (Downloads › Lux-Path-Studios-Brand-Kit-2026).
+fs.copyFileSync(path.join(here, 'favicon.svg'), path.join(out, 'favicon.svg'));
+for (const f of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.png', 'logo-light.png', 'logo-dark.png']) {
+  fs.copyFileSync(path.join(here, 'brand', f), path.join(out, f));
+}
+fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
+  name: 'Lux Path Studios', short_name: 'Lux Path', theme_color: '#121A30', background_color: '#121A30', display: 'browser',
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
+}, null, 2) + '\n');
 
 for (const app of APPS) {
   fs.copyFileSync(app.icon, path.join(out, 'images', `${app.slug}.png`));
