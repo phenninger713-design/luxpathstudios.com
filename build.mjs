@@ -1,8 +1,9 @@
 // Builds luxpathstudios.com from the apps' privacy and support drafts, so the site always
 // says exactly what the drafts say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
-// no cookies, no analytics, no outside fonts or scripts. The one script, today.js on the home page,
-// only picks today's verse and question from the list in today.mjs; it stores and sends nothing.
+// no cookies, no analytics, no outside fonts or scripts. The home page has two small scripts:
+// today.js picks today's verse and question from the list in today.mjs, and hero.js plays the logo
+// animation once (silently) and adds the "Play with sound" button. Neither stores or sends anything.
 import fs from 'node:fs';
 import path from 'node:path';
 import { VERSES, QUESTIONS } from './today.mjs';
@@ -140,9 +141,11 @@ fs.writeFileSync(path.join(out, 'CNAME'), 'luxpathstudios.com\n');
 // Brand files: the logo (light and dark), the favicon set and the link-preview image.
 // Sources come from the Lux Path brand kit (Downloads › Lux-Path-Studios-Brand-Kit-2026).
 fs.copyFileSync(path.join(here, 'favicon.svg'), path.join(out, 'favicon.svg'));
-for (const f of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.png', 'logo-light.png', 'logo-dark.png']) {
+for (const f of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.png', 'logo-light.png', 'logo-dark.png',
+                 'logo-animation.mp4', 'logo-animation-poster.jpg']) {
   fs.copyFileSync(path.join(here, 'brand', f), path.join(out, f));
 }
+fs.copyFileSync(path.join(here, 'hero.js'), path.join(out, 'hero.js'));
 fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
   name: 'Lux Path Studios', short_name: 'Lux Path', theme_color: '#121A30', background_color: '#121A30', display: 'browser',
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
@@ -216,7 +219,15 @@ fs.writeFileSync(
   page({
     title: 'Lux Path Studios',
     description: 'Apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Built on faith in Jesus Christ.',
-    body: `<h1>Lux Path Studios</h1>
+    body: `<figure class="hero">
+<video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" aria-label="The Lux Path Studios logo animation">
+<source src="logo-animation.mp4" type="video/mp4">
+</video>
+<button class="hero-sound" id="hero-sound" type="button" hidden>▶ Play with sound</button>
+<figcaption>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</figcaption>
+</figure>
+<script src="hero.js" defer></script>
+<h1>Lux Path Studios</h1>
 <p class="lead">Light for the path, one day at a time. We make apps and games for every part of life: faith, family, learning, hobbies, getting things done, and good, clean fun. Whatever we make, it should leave you better off than it found you.</p>
 <h2 class="values-h">What we stand for</h2>
 <ul class="values">

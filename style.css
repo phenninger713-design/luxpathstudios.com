@@ -29,6 +29,13 @@ body {
 .home { color: var(--text); font-weight: 700; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-size: 20px; display: inline-block; }
 .home .logo { display: block; height: 60px; width: auto; }
 .home:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+/* Home page logo animation (Night, the main brand theme, in both light and dark mode) */
+.hero { position: relative; margin: 20px 0 4px; }
+.hero video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #121A30; }
+.hero-sound { position: absolute; right: 12px; top: 12px; font: inherit; font-size: 14px; font-weight: 600; color: #F3EADB; background: rgba(18, 26, 48, .72); border: 1px solid rgba(255, 212, 103, .55); border-radius: 99px; padding: 7px 14px; cursor: pointer; }
+.hero-sound:hover { background: rgba(18, 26, 48, .92); }
+.hero-sound:focus-visible { outline: 2px solid #FFD467; outline-offset: 2px; }
+.hero figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: right; }
 main { padding-top: 8px; padding-bottom: 32px; }
 h1 { font-family: Georgia, "Times New Roman", serif; font-size: 34px; line-height: 1.2; margin: 24px 0 8px; }
 h2 { font-family: Georgia, "Times New Roman", serif; font-size: 24px; line-height: 1.25; margin: 28px 0 6px; }
