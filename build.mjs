@@ -49,6 +49,24 @@ const APPS = [
   },
 ];
 
+// Pages that are up but not linked from the home page yet, and that search engines are asked to skip.
+// At launch, also add the app to the home page's cards.
+const UNLISTED = [
+  {
+    slug: 'lumen',
+    name: 'LUMEN Chess',
+    color: '#7A5A12',
+    dark: '#E5B95C',
+    // The app shows this same privacy policy in Settings › Privacy.
+    files: {
+      privacy: path.join(here, '..', 'LUMEN', 'LumenChess', 'LumenChess', 'PrivacyPolicy.md'),
+      support: path.join(here, '..', 'LUMEN', 'docs', 'legal', 'support.md'),
+      terms: path.join(here, '..', 'LUMEN', 'docs', 'legal', 'terms-of-use.md'),
+    },
+  },
+];
+const KINDS = { privacy: 'Privacy Policy', support: 'Support', terms: 'Terms of Use' };
+
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fill = (t) =>
   t
@@ -61,7 +79,7 @@ const inline = (t) =>
     .replace(new RegExp(SUPPORT.replace(/\./g, '\\.'), 'g'), `<a href="mailto:${SUPPORT}">${SUPPORT}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${href === 'privacy' ? '../privacy/' : href}">${label}</a>`);
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${KINDS[href] ? `../${href}/` : href}">${label}</a>`);
 
 /** The small set of Markdown the drafts use: headings, paragraphs, bullet lists, bold, italic, links. */
 function markdown(md) {
@@ -99,7 +117,7 @@ function pages(draft) {
   return { privacy: part(1), support: part(2) };
 }
 
-function page({ title, description, body, color, dark, depth }) {
+function page({ title, description, body, color, dark, depth, unlisted }) {
   const up = depth ? '../'.repeat(depth) : './';
   return `<!doctype html>
 <html lang="en">
@@ -107,7 +125,7 @@ function page({ title, description, body, color, dark, depth }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">
+<meta name="description" content="${esc(description)}">${unlisted ? '\n<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="${up}favicon.ico" sizes="any">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
@@ -172,6 +190,27 @@ for (const app of APPS) {
         color: app.color,
         dark: app.dark,
         depth: 2,
+      }),
+    );
+  }
+}
+
+for (const app of UNLISTED) {
+  const links = { privacy: 'Privacy', support: 'Support', terms: 'Terms' };
+  const nav = `<p class="crumbs"><a href="../../">Home</a> › ${esc(app.name)} › ${Object.keys(app.files).map((k) => `<a href="../${k}/">${links[k]}</a>`).join(' · ')}</p>`;
+  for (const [kind, file] of Object.entries(app.files)) {
+    const dir = path.join(out, app.slug, kind);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'index.html'),
+      page({
+        title: `${app.name}: ${KINDS[kind]}`,
+        description: kind === 'privacy' ? `${app.name} collects nothing. No accounts, ads or tracking.` : kind === 'support' ? `Help with ${app.name}.` : `The terms of use for ${app.name}.`,
+        body: nav + '\n' + markdown(fs.readFileSync(file, 'utf8')),
+        color: app.color,
+        dark: app.dark,
+        depth: 2,
+        unlisted: true,
       }),
     );
   }
@@ -264,4 +303,4 @@ fs.writeFileSync(
   }).replaceAll('="./', '="/').replaceAll('srcset="./', 'srcset="/'),   // the 404 page can show at any depth: use root links
 );
 
-console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + 2, 'pages;', VERSES.length, 'verses and', QUESTIONS.length, 'questions in the daily cycle.');
+console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + UNLISTED.length * 3 + 2, 'pages;', VERSES.length, 'verses and', QUESTIONS.length, 'questions in the daily cycle.');
