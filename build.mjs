@@ -17,13 +17,24 @@ const out = path.join(here, 'docs');
 const version = (file) => createHash('sha1').update(fs.readFileSync(path.join(here, file))).digest('hex').slice(0, 8);
 const CSS_V = version('style.css');
 const SUPPORT = 'support@luxpathstudios.com';
+const COMPANY = 'Lux Path Studios LLC';      // the legal name: used in the footer, the legal page and each privacy page
+const SITE = 'https://luxpathstudios.com';
+const YEAR = new Date().getFullYear();
+const urls = [];                              // every page, for sitemap.xml
 const PUBLISHED = process.env.PUBLISHED ?? 'November 2026';
 
 // ─── The apps, by category ──────────────────────────────────────────────────────────────────────────
 // An app with `draft` gets privacy and support pages from its "Privacy policy and support — draft.md".
 // An app with `files` gets one page per file (Markdown, or an HTML page whose <main> is used).
 // An app with neither shows "pages arrive with the launch". An entry with no `slug` is a placeholder card.
-// When an app launches: change its `status`, rebuild, check, push.
+// When an app launches: change its `status`, add its `stores` links, rebuild, check, push.
+// Optional, for richer app pages as things develop (each shows only when it's filled in):
+//   stores:   { appStore, googlePlay, mac, testflight, web }: links; a button shows for each one.
+//             Add a store link only once the app is live there (or the TestFlight link is public).
+//   features: ['Short point', …]: a list on the app's page.
+//   screens:  [{ file, alt }]: screenshots (absolute paths), copied to images/<slug>/ and shown in a row.
+//             Use screens from release versions of iOS and Android, not from beta versions.
+//   video:    { file, poster }: a short preview film (MP4) on the app's page.
 const SOON = 'Coming soon to the App Store and Google Play.';
 const CATEGORIES = [
   {
@@ -186,8 +197,25 @@ function appPages(app) {
   }));
 }
 
-function page({ title, description, body, color, dark, depth, bodyClass }) {
+/** The footer on every page. */
+const footer = (up) => `<p>© ${YEAR} ${COMPANY} · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
+<p>This site sets no cookies and has no ads or trackers. <a href="${up}legal/">Privacy, legal and credits</a></p>`;
+
+/** Canonical address and link-preview tags shared by every page. `at` is the page's path, such as "lumen/". */
+const shareTags = (title, description, at) => `<link rel="canonical" href="${SITE}/${at}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lux Path Studios">
+<meta property="og:url" content="${SITE}/${at}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`;
+
+function page({ title, description, body, color, dark, depth, bodyClass, at }) {
   const up = depth ? '../'.repeat(depth) : './';
+  if (at !== undefined) urls.push(at);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -200,14 +228,7 @@ function page({ title, description, body, color, dark, depth, bodyClass }) {
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="manifest" href="${up}site.webmanifest">
 <meta name="theme-color" content="#0E1426">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Lux Path Studios">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:image" content="https://luxpathstudios.com/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+${at !== undefined ? shareTags(title, description, at) : '<meta name="robots" content="noindex">'}
 <link rel="stylesheet" href="${up}style.css?v=${CSS_V}">
 <style>:root{--brand:${dark}}</style>
 </head>
@@ -217,8 +238,7 @@ function page({ title, description, body, color, dark, depth, bodyClass }) {
 ${body}
 </main>
 <footer><div class="bar">
-<p>© ${new Date().getFullYear()} Lux Path Studios · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
-<p>This site sets no cookies and collects nothing.</p>
+${footer(up)}
 </div></footer>
 </body>
 </html>
@@ -238,7 +258,7 @@ for (const f of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-51
   fs.copyFileSync(path.join(here, 'brand', f), path.join(out, f));
 }
 fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
-  name: 'Lux Path Studios', short_name: 'Lux Path', theme_color: '#121A30', background_color: '#121A30', display: 'browser',
+  name: 'Lux Path Studios', short_name: 'Lux Path', theme_color: '#0E1426', background_color: '#0E1426', display: 'browser',
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
 }, null, 2) + '\n');
 
@@ -254,7 +274,9 @@ for (const app of APPS) {
   if (app.icon) app.v = createHash('sha1').update(fs.readFileSync(path.join(out, 'images', `${app.slug}.png`))).digest('hex').slice(0, 8);
   app.pages = appPages(app);
   const kinds = Object.keys(app.pages);
-  if (!kinds.length) continue;
+  app.hasPage = Boolean(kinds.length || app.stores || app.features || app.screens || app.video);
+  if (!app.hasPage) continue;
+  const extras = appExtras(app);
   const linkRow = (prefix) => kinds.map((k) => `<a href="${prefix}${k}/">${SHORT[k]}</a>`).join(' · ');
   // The app's own page (luxpathstudios.com/<app>/): for now its card and links; later, screens and videos.
   fs.mkdirSync(path.join(out, app.slug), { recursive: true });
@@ -270,10 +292,11 @@ ${iconHtml(app, 120, `../images/${app.slug}.png?v=${app.v}`)}
 <h1>${esc(app.name)}</h1>
 <p class="lead">${esc(app.line)}</p>
 <p class="status">${esc(app.status)}</p>
-<p class="links">${kinds.map((k) => `<a href="${k}/">${SHORT[k]}</a>`).join('')}</p>
+<p class="links">${extras.buttons}${kinds.map((k) => `<a href="${k}/">${SHORT[k]}</a>`).join('')}</p>
 </div>
-</section>`,
-      color: app.color, dark: app.dark, depth: 1,
+</section>
+${extras.body}${app.stores ? '' : `\n<p class="note">${esc(app.name)} is still in development, so its features, look, price and platforms may change before release.</p>`}`,
+      color: app.color, dark: app.dark, depth: 1, at: `${app.slug}/`,
     }),
   );
   pageCount++;
@@ -281,17 +304,49 @@ ${iconHtml(app, 120, `../images/${app.slug}.png?v=${app.v}`)}
     const dir = path.join(out, app.slug, kind);
     fs.mkdirSync(dir, { recursive: true });
     const nav = `<p class="crumbs"><a href="../../">Home</a> › <a href="../">${esc(app.name)}</a> › ${linkRow('../')}</p>`;
+    // Google Play asks that a privacy policy name the developer shown in the store listing.
+    const maker = kind === 'privacy' && !html.includes(COMPANY)
+      ? `\n<h2>Who makes ${esc(app.name)}</h2>\n<p>${esc(app.name)} is made by ${COMPANY}, an independent app studio in the United States. Questions or requests about your privacy: <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`
+      : '';
     fs.writeFileSync(
       path.join(dir, 'index.html'),
       page({
         title: `${app.name}: ${KINDS[kind]}`,
         description: kind === 'privacy' ? `How ${app.name} handles your information.` : kind === 'support' ? `Help with ${app.name}.` : `The terms of use for ${app.name}.`,
-        body: nav + '\n' + html,
-        color: app.color, dark: app.dark, depth: 2,
+        body: nav + '\n' + html + maker,
+        color: app.color, dark: app.dark, depth: 2, at: `${app.slug}/${kind}/`,
       }),
     );
     pageCount++;
   }
+}
+
+/** Store buttons, features, screenshots and the preview film for an app's page: each only when filled in. */
+function appExtras(app) {
+  const STORE = { appStore: 'App Store', googlePlay: 'Google Play', mac: 'Mac App Store', testflight: 'Try the beta (TestFlight)', web: 'Open on the web' };
+  const buttons = Object.entries(app.stores ?? {}).filter(([, url]) => url)
+    .map(([k, url]) => `<a class="store" href="${esc(url)}" rel="noopener">${STORE[k] ?? esc(k)}</a>`).join('');
+  const parts = [];
+  if (app.features?.length) parts.push(`<h2>What’s inside</h2>\n<ul class="features">${app.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`);
+  if (app.screens?.length) {
+    const dir = path.join(out, 'images', app.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    const shots = app.screens.map((sc, i) => {
+      const name = `screen-${i + 1}.png`;
+      const r = spawnSync('sips', ['-Z', '1400', '-s', 'format', 'png', sc.file, '--out', path.join(dir, name)], { encoding: 'utf8' });
+      if (r.status !== 0) throw new Error(`Could not copy the screenshot ${sc.file}: ${r.stderr}`);
+      return `<li><img src="../images/${app.slug}/${name}?v=${version(path.relative(here, sc.file))}" alt="${esc(sc.alt ?? '')}" loading="lazy"></li>`;
+    });
+    parts.push(`<h2>Screens</h2>\n<ul class="screens" tabindex="0" aria-label="${esc(app.name)} screens">${shots.join('')}</ul>`);
+  }
+  if (app.video) {
+    const dir = path.join(out, 'images', app.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(app.video.file, path.join(dir, 'preview.mp4'));
+    if (app.video.poster) fs.copyFileSync(app.video.poster, path.join(dir, 'preview.jpg'));
+    parts.push(`<h2>See it in action</h2>\n<video class="preview" controls playsinline preload="none"${app.video.poster ? ` poster="../images/${app.slug}/preview.jpg"` : ''}><source src="../images/${app.slug}/preview.mp4" type="video/mp4"></video>`);
+  }
+  return { buttons, body: parts.join('\n') };
 }
 
 /** Copies an icon at 176 px (twice the 88 px it shows at), using macOS's built-in image tool. */
@@ -307,10 +362,11 @@ fs.copyFileSync(path.join(here, 'home.js'), path.join(out, 'home.js'));
 
 const img = (a) => `images/${a.slug}.png?v=${a.v}`;
 const linksOf = (a) => {
+  if (!a.hasPage) return '';
   const kinds = Object.keys(a.pages ?? {});
-  return kinds.length ? `<a href="${a.slug}/">About</a> · ${kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}` : '';
+  return [`<a href="${a.slug}/">About</a>`, ...kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`)].join(' · ');
 };
-const nameOf = (a) => (Object.keys(a.pages ?? {}).length ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name));
+const nameOf = (a) => (a.hasPage ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name));
 const BLUEPRINT = `<svg viewBox="0 0 110 110" aria-hidden="true" focusable="false" fill="none" stroke="#8DBFD6" stroke-width="1.2" stroke-opacity=".7"><rect x="15" y="15" width="80" height="80" rx="8" stroke-dasharray="4 4"/><path d="M15 15l80 80M95 15l-80 80"/><circle cx="55" cy="55" r="22"/><path d="M55 5v14M55 91v14M5 55h14M91 55h14"/><path d="M55 41l3.5 10.5L69 55l-10.5 3.5L55 69l-3.5-10.5L41 55l10.5-3.5z" fill="#FFD467" stroke="none"/></svg>`;
 const ideaCard = (i) => `<li><article class="card idea"><div class="art">${BLUEPRINT}</div><div class="body">
 <h3>${esc(i.name)}</h3>
@@ -360,14 +416,8 @@ fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#0E1426">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Lux Path Studios">
-<meta property="og:title" content="${esc(TITLE)}">
-<meta property="og:description" content="${esc(DESCRIPTION)}">
-<meta property="og:image" content="https://luxpathstudios.com/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+${shareTags(TITLE, DESCRIPTION, '')}
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Lux Path Studios', legalName: COMPANY, url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: SUPPORT })}</script>
 <link rel="stylesheet" href="home.css?v=${HOME_CSS_V}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -469,20 +519,58 @@ ${shelf('ideas', 'On the drawing board', 'Ideas we’d love to build next.', IDE
 
 <div class="wrap">
 <footer>
-<p>© ${new Date().getFullYear()} Lux Path Studios · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
-<p>This site sets no cookies and collects nothing.</p>
+${footer('./')}
 </footer>
 </div>
 
 <dialog class="film" id="film" aria-label="The Lux Path Studios logo film">
 <video controls playsinline preload="none" poster="logo-animation-poster.jpg"><source src="logo-animation.mp4" type="video/mp4"></video>
-<div class="bar"><span>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</span><button class="close" type="button">Close</button></div>
+<div class="bar"><span>Logo music: piano samples from <a href="https://sfzinstruments.github.io/pianos/headroom_piano">Headroom Piano</a> by Bengt Nilsson, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, arranged by Lux Path Studios.</span><button class="close" type="button">Close</button></div>
 </dialog>
 <script src="home.js?v=${HOME_JS_V}" defer></script>
 </body>
 </html>
 `);
 pageCount++;
+urls.unshift('');
+
+// ─── Privacy, legal and credits: the site's own small print ─────────────────────────────────────────
+const policyList = APPS.filter((a) => a.pages?.privacy)
+  .map((a) => `<li><a href="../${a.slug}/privacy/">${esc(a.name)}</a></li>`).join('');
+fs.mkdirSync(path.join(out, 'legal'), { recursive: true });
+fs.writeFileSync(path.join(out, 'legal', 'index.html'), page({
+  title: 'Privacy, legal and credits · Lux Path Studios',
+  description: 'How this website handles your information, plus trademarks and credits.',
+  at: 'legal/', depth: 1, color: '#2F6F8F', dark: '#FFD467',
+  body: `<p class="crumbs"><a href="../">Home</a> › Privacy, legal and credits</p>
+<h1>Privacy, legal and credits</h1>
+<p class="lead">The small print for luxpathstudios.com, kept short and plain.</p>
+<h2>This website and your privacy</h2>
+<p>This site sets no cookies and has no ads, analytics or tracking scripts. It loads no outside fonts or scripts.</p>
+<p>The site is hosted by GitHub Pages. Like most web hosts, GitHub may record technical details of each visit, such as your IP address, to keep the service running and secure. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p>
+<p>If you email us, we use your message and address only to reply to you, and we never sell or share them.</p>
+<h2>Our apps</h2>
+<p>Each app has its own privacy policy that says exactly what that app keeps and why:</p>
+<ul>${policyList}</ul>
+<h2>Apps in development</h2>
+<p>Apps marked “Coming soon”, “In development” or “In the workshop” aren’t released yet. Their names, features, look, prices and platforms may change before release, and some ideas may never ship.</p>
+<h2>Trademarks</h2>
+<p>Lux Path Studios, the Lux Path logo and our app names and icons belong to ${COMPANY}.</p>
+<p>Apple, iPhone, iPad, Mac and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc. Google Play and Android are trademarks of Google LLC. Meta Quest is a trademark of Meta Platforms, Inc. Mentioning them doesn’t mean these companies endorse us.</p>
+<h2>Credits</h2>
+<p>The music in our logo film uses piano samples from <a href="https://sfzinstruments.github.io/pianos/headroom_piano">Headroom Piano</a> by Bengt Nilsson, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, arranged by Lux Path Studios.</p>
+<h2>Contact</h2>
+<p>${COMPANY} · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>`,
+}));
+pageCount++;
+
+// For search engines: what to read, and the list of pages.
+fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `<url><loc>${SITE}/${u}</loc></url>`).join('\n')}
+</urlset>
+`);
 
 fs.writeFileSync(
   path.join(out, '404.html'),

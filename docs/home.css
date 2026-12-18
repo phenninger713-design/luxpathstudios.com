@@ -227,3 +227,4 @@ dialog.film .bar{display:flex;justify-content:space-between;align-items:center;g
 dialog.film .close{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(243,234,219,.06);color:var(--cream);font:700 15px var(--sans);cursor:pointer;padding:0 14px}
 .top .logo-link{display:inline-block;border-radius:8px}
 
+.film .bar a{color:inherit;text-decoration:underline;text-underline-offset:2px}

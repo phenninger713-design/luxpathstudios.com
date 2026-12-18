@@ -1,8 +1,8 @@
 {
   "name": "Lux Path Studios",
   "short_name": "Lux Path",
-  "theme_color": "#121A30",
-  "background_color": "#121A30",
+  "theme_color": "#0E1426",
+  "background_color": "#0E1426",
   "display": "browser",
   "icons": [
     {

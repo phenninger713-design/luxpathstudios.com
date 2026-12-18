@@ -99,3 +99,14 @@ h1 + h2 { border-top: 0; padding-top: 0; margin-top: 18px; }
   h1, h2, h3, strong { color: #000; }
   a { color: #000; }
 }
+
+/* ── App page extras: store buttons, features, screens, preview film, notes ───── */
+.links a.store { background: var(--brand); color: #0E1426; border-color: transparent; }
+.links a.store:hover { color: #0E1426; filter: brightness(1.08); }
+.features { padding-left: 1.2em; }
+.features li { margin: 6px 0; }
+.screens { list-style: none; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 16px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.screens li { flex: 0 0 auto; scroll-snap-align: start; }
+.screens img { display: block; height: min(520px, 70vh); width: auto; max-width: 85vw; object-fit: contain; border-radius: 22px; border: 1px solid var(--line); }
+.preview { width: 100%; border-radius: 18px; border: 1px solid var(--line); background: #000; }
+.note { color: var(--muted); font-size: 14.5px; margin-top: 28px; }
