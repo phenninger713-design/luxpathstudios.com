@@ -1,15 +1,15 @@
-// Builds luxpathstudios.com from the apps' privacy and support drafts, so the site always
-// says exactly what the drafts say. Run from this folder: node build.mjs
+// Builds luxpathstudios.com. Each app's privacy, support and terms pages are made from that app's own
+// files, so the site always says exactly what the apps say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
-// no cookies, no analytics, no outside fonts or scripts. The home page has two small scripts:
-// today.js picks today's verse and question from the list in today.mjs, and hero.js plays the logo
-// animation once (silently) and adds the "Play with sound" button. Neither stores or sends anything.
+// no cookies, no analytics, no outside fonts or scripts. The home page has one small script, hero.js,
+// which plays the logo animation once (silently) and adds the "Play with sound" button.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { VERSES, QUESTIONS } from './today.mjs';
+import { spawnSync } from 'node:child_process';
 
 const here = import.meta.dirname;
+const docs = path.join(here, '..');   // the other project folders sit next to this one in Documents
 const out = path.join(here, 'docs');
 // Version tags: change whenever the file changes, so browsers fetch the new copy right away
 // instead of a saved one (GitHub Pages lets browsers keep files for 10 minutes).
@@ -18,54 +18,126 @@ const CSS_V = version('style.css'), HERO_V = version('hero.js');
 const SUPPORT = 'support@luxpathstudios.com';
 const PUBLISHED = process.env.PUBLISHED ?? 'November 2026';
 
-const APPS = [
+// ─── The apps, by category ──────────────────────────────────────────────────────────────────────────
+// An app with `draft` gets privacy and support pages from its "Privacy policy and support — draft.md".
+// An app with `files` gets one page per file (Markdown, or an HTML page whose <main> is used).
+// An app with neither shows "pages arrive with the launch". An entry with no `slug` is a placeholder card.
+// When an app launches: change its `status`, rebuild, check, push.
+const SOON = 'Coming soon to the App Store and Google Play.';
+const CATEGORIES = [
   {
-    slug: 'seasoned-faith',
-    name: 'Seasoned Faith',
-    line: 'Answers to big questions about God, Jesus and the Bible, with short daily lessons and a place to shape your own story.',
-    draft: path.join(here, '..', 'Seasoned Faith', 'docs', 'Privacy policy and support — draft.md'),
-    icon: path.join(here, '..', 'Seasoned Faith', 'assets', 'images', 'icon.png'),
-    color: '#2F6F8F',
-    dark: '#8DBFD6',
+    id: 'faith',
+    name: 'Faith',
+    blurb: 'The Bible, prayer and the life of Jesus, made simple and welcoming for anyone who’s curious.',
+    apps: [
+      {
+        slug: 'seasoned-faith', name: 'Seasoned Faith', status: SOON,
+        line: 'Answers to big questions about God, Jesus and the Bible, with short daily lessons and a place to shape your own story.',
+        draft: path.join(docs, 'Seasoned Faith', 'docs', 'Privacy policy and support — draft.md'),
+        icon: path.join(docs, 'Seasoned Faith', 'assets', 'images', 'icon.png'),
+        color: '#2F6F8F', dark: '#8DBFD6',
+      },
+      {
+        slug: 'worship-path', name: 'Worship Path', status: SOON,
+        line: 'Learn to pray out loud, in your own words, with four simple steps.',
+        draft: path.join(docs, 'Worship Path', 'docs', 'Privacy policy and support — draft.md'),
+        icon: path.join(docs, 'Worship Path', 'assets', 'images', 'icon.png'),
+        color: '#3A6B57', dark: '#8FC2AA',
+      },
+      {
+        slug: 'gospel-seed', name: 'Gospel Seed', status: SOON,
+        line: 'Everything Jesus said and did, one short lesson at a time, through the four Gospels.',
+        draft: path.join(docs, 'Gospel Seed', 'docs', 'Privacy policy and support — draft.md'),
+        icon: path.join(docs, 'Gospel Seed', 'assets', 'images', 'icon.png'),
+        color: '#5B4B8A', dark: '#B8A9E3',
+        // Left off the live page on purpose (Patrick, December 2026).
+        omit: [/^If you add the Gospel Seed widget.*$/m],
+      },
+      {
+        slug: 'scripture-shelf', name: 'Scripture Shelf', status: SOON,
+        line: 'A friendly, book-by-book guide to all 66 books of the Bible, with every verse a tap away.',
+        icon: path.join(docs, 'Scripture Shelf', 'assets', 'images', 'icon.png'),
+        color: '#8A5A1E', dark: '#E2B26F',
+      },
+    ],
   },
   {
-    slug: 'worship-path',
-    name: 'Worship Path',
-    line: 'Learn to pray out loud, in your own words, with four simple steps.',
-    draft: path.join(here, '..', 'Worship Path', 'docs', 'Privacy policy and support — draft.md'),
-    icon: path.join(here, '..', 'Worship Path', 'assets', 'images', 'icon.png'),
-    color: '#3A6B57',
-    dark: '#8FC2AA',
+    id: 'learn',
+    name: 'Learning & Skills',
+    blurb: 'Learn by doing: see it, try it, get it, at any age.',
+    apps: [
+      {
+        slug: 'know-the-play', name: 'Know the Play', status: 'In development for iPad, iPhone and Android.',
+        line: 'Baseball IQ for young players: see the situation, tap where the ball goes, and learn every position.',
+        icon: path.join(docs, 'Know the Play', 'assets', 'images', 'icon.png'),
+        color: '#1B3554', dark: '#FFC83D',
+      },
+      { name: 'A 3D anatomy trainer', line: 'Explore the body in 3D and practise real procedures, for medical learners.', status: 'In the workshop' },
+    ],
   },
   {
-    slug: 'gospel-seed',
-    name: 'Gospel Seed',
-    line: 'Everything Jesus said and did, one short lesson at a time, through the four Gospels.',
-    // The project folder still has the working name, The Good News.
-    draft: path.join(here, '..', 'The Good News', 'docs', 'Privacy policy and support — draft.md'),
-    icon: path.join(here, '..', 'The Good News', 'assets', 'images', 'icon.png'),
-    color: '#5B4B8A',
-    dark: '#B8A9E3',
+    id: 'organize',
+    name: 'Organize & Plan',
+    blurb: 'Calendars and tools that keep busy lives and busy teams on track.',
+    apps: [
+      {
+        slug: 'kinlane', name: 'Kinlane', status: 'In development for iPhone and iPad.',
+        line: 'The family calendar that knows who’s where, and who’s got it.',
+        letter: 'K', color: '#9A5A12', dark: '#E8912D',
+      },
+      {
+        slug: 'rephuddle', name: 'RepHuddle', status: 'Coming soon.',
+        line: 'A team calendar and account organizer for medical device sales reps: who’s covering what today, and what to know about every account.',
+        icon: path.join(docs, 'Rep Calendar App', 'app', 'assets', 'images', 'icon.png'),
+        color: '#2B45E0', dark: '#9DABFF',
+        // The app links here (Rep Calendar App › app › src › data › contact.ts).
+        files: { privacy: path.join(docs, 'Rep Calendar App', 'site', 'rephuddle', 'privacy', 'index.html') },
+      },
+    ],
+  },
+  {
+    id: 'play',
+    name: 'Games & Play',
+    blurb: 'Beautiful games that are easy to start and hard to put down.',
+    apps: [
+      {
+        slug: 'lumen', name: 'LUMEN Chess', status: 'Coming soon for iPhone, iPad and Mac.',
+        line: 'A beautiful 3D chess game that teaches you, from your very first move to expert.',
+        icon: path.join(docs, 'LUMEN', 'LumenChess', 'LumenChess', 'Assets.xcassets', 'AppIcon.appiconset', 'icon-1024.png'),
+        color: '#7A5A12', dark: '#E5B95C',
+        // The app shows this same privacy policy in Settings › Privacy.
+        files: {
+          privacy: path.join(docs, 'LUMEN', 'LumenChess', 'LumenChess', 'PrivacyPolicy.md'),
+          support: path.join(docs, 'LUMEN', 'docs', 'legal', 'support.md'),
+          terms: path.join(docs, 'LUMEN', 'docs', 'legal', 'terms-of-use.md'),
+        },
+      },
+      { name: 'An open-world adventure', line: 'Walk, climb and swim through the hills and villages around the Sea of Galilee, 2,000 years ago.', status: 'In the workshop' },
+      { name: 'A virtual reality game', line: 'Made for Meta Quest headsets.', status: 'In the workshop' },
+    ],
+  },
+  {
+    id: 'health',
+    name: 'Health & Wellness',
+    blurb: 'Simple help for moving more, resting well and feeling good.',
+    apps: [{ name: 'Coming soon', line: 'The first app in this shelf is still an idea. Watch this space.' }],
+  },
+  {
+    id: 'home',
+    name: 'Family & Home',
+    blurb: 'Help for the everyday business of running a home and looking after the people in it.',
+    apps: [{ name: 'Coming soon', line: 'Like keeping a family’s important papers, accounts and plans together in one safe place.' }],
+  },
+  {
+    id: 'custom',
+    name: 'Made for You',
+    blurb: 'Custom apps for churches, teams and small businesses.',
+    apps: [{ name: 'Have an idea?', line: 'If an app would make your group’s life easier, we’d love to hear about it.', email: true }],
   },
 ];
-
-// Pages that are up but not linked from the home page yet, and that search engines are asked to skip.
-// At launch, also add the app to the home page's cards.
-const UNLISTED = [
-  {
-    slug: 'lumen',
-    name: 'LUMEN Chess',
-    color: '#7A5A12',
-    dark: '#E5B95C',
-    // The app shows this same privacy policy in Settings › Privacy.
-    files: {
-      privacy: path.join(here, '..', 'LUMEN', 'LumenChess', 'LumenChess', 'PrivacyPolicy.md'),
-      support: path.join(here, '..', 'LUMEN', 'docs', 'legal', 'support.md'),
-      terms: path.join(here, '..', 'LUMEN', 'docs', 'legal', 'terms-of-use.md'),
-    },
-  },
-];
+const APPS = CATEGORIES.flatMap((c) => c.apps).filter((a) => a.slug);
 const KINDS = { privacy: 'Privacy Policy', support: 'Support', terms: 'Terms of Use' };
+const SHORT = { privacy: 'Privacy policy', support: 'Support', terms: 'Terms' };
 
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fill = (t) =>
@@ -105,19 +177,32 @@ function markdown(md) {
 }
 
 /** Splits a draft into its two pages (each starts at "## Page N: …" and its own "# " title). */
-function pages(draft) {
-  const md = fs.readFileSync(draft, 'utf8').replace(/\r\n/g, '\n');
+function draftPages(app) {
+  let md = fs.readFileSync(app.draft, 'utf8').replace(/\r\n/g, '\n');
+  for (const re of app.omit ?? []) md = md.replace(re, '');
   const part = (n) => {
     const start = md.indexOf(`## Page ${n}:`);
-    if (start < 0) throw new Error(`No "## Page ${n}:" in ${draft}`);
+    if (start < 0) throw new Error(`No "## Page ${n}:" in ${app.draft}`);
     const end = n === 1 ? md.indexOf('## Page 2:') : md.length;
     const body = md.slice(start, end).split('\n').slice(1).join('\n');
-    return body.replace(/\n---\s*$/, '');
+    return markdown(body.replace(/\n---\s*$/, ''));
   };
   return { privacy: part(1), support: part(2) };
 }
 
-function page({ title, description, body, color, dark, depth, unlisted }) {
+/** An app's pages as { kind: html }. */
+function appPages(app) {
+  if (app.draft) return draftPages(app);
+  return Object.fromEntries(Object.entries(app.files ?? {}).map(([kind, file]) => {
+    const text = fs.readFileSync(file, 'utf8');
+    if (!file.endsWith('.html')) return [kind, markdown(text)];
+    const main = text.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+    if (!main) throw new Error(`No <main> in ${file}`);
+    return [kind, main[1].replace(/<p class="date">/g, '<p class="crumbs">').trim()];
+  }));
+}
+
+function page({ title, description, body, color, dark, depth }) {
   const up = depth ? '../'.repeat(depth) : './';
   return `<!doctype html>
 <html lang="en">
@@ -125,7 +210,7 @@ function page({ title, description, body, color, dark, depth, unlisted }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}">${unlisted ? '\n<meta name="robots" content="noindex">' : ''}
+<meta name="description" content="${esc(description)}">
 <link rel="icon" href="${up}favicon.ico" sizes="any">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
@@ -174,95 +259,105 @@ fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
 }, null, 2) + '\n');
 
-for (const app of APPS) {
-  fs.copyFileSync(app.icon, path.join(out, 'images', `${app.slug}.png`));
-  const { privacy, support } = pages(app.draft);
-  for (const [kind, md] of [['privacy', privacy], ['support', support]]) {
-    const dir = path.join(out, app.slug, kind);
-    fs.mkdirSync(dir, { recursive: true });
-    const nav = `<p class="crumbs"><a href="../../">Home</a> › ${esc(app.name)} › <a href="../privacy/">Privacy</a> · <a href="../support/">Support</a></p>`;
-    fs.writeFileSync(
-      path.join(dir, 'index.html'),
-      page({
-        title: `${app.name}: ${kind === 'privacy' ? 'Privacy Policy' : 'Support'}`,
-        description: kind === 'privacy' ? `${app.name} collects nothing. No accounts, ads or tracking.` : `Help with ${app.name}.`,
-        body: nav + '\n' + markdown(md),
-        color: app.color,
-        dark: app.dark,
-        depth: 2,
-      }),
-    );
-  }
-}
+/** The app's icon: its own picture, or a coloured letter tile until it has one. */
+const iconHtml = (a, size, src) =>
+  a.icon
+    ? `<img class="icon" src="${src}" alt="" width="${size}" height="${size}">`
+    : `<span class="icon letter" aria-hidden="true" style="width:${size}px;height:${size}px">${esc(a.letter)}</span>`;
 
-for (const app of UNLISTED) {
-  const links = { privacy: 'Privacy', support: 'Support', terms: 'Terms' };
-  const nav = `<p class="crumbs"><a href="../../">Home</a> › ${esc(app.name)} › ${Object.keys(app.files).map((k) => `<a href="../${k}/">${links[k]}</a>`).join(' · ')}</p>`;
-  for (const [kind, file] of Object.entries(app.files)) {
+let pageCount = 0;
+for (const app of APPS) {
+  if (app.icon) execResize(app.icon, path.join(out, 'images', `${app.slug}.png`));
+  app.pages = appPages(app);
+  const kinds = Object.keys(app.pages);
+  if (!kinds.length) continue;
+  const linkRow = (prefix) => kinds.map((k) => `<a href="${prefix}${k}/">${SHORT[k]}</a>`).join(' · ');
+  // The app's own page (luxpathstudios.com/<app>/): for now its card and links; later, screens and videos.
+  fs.mkdirSync(path.join(out, app.slug), { recursive: true });
+  fs.writeFileSync(
+    path.join(out, app.slug, 'index.html'),
+    page({
+      title: `${app.name} · Lux Path Studios`,
+      description: app.line,
+      body: `<p class="crumbs"><a href="../">Home</a> › ${esc(app.name)}</p>
+<section class="app-hero">
+${iconHtml(app, 120, `../images/${app.slug}.png`)}
+<div>
+<h1>${esc(app.name)}</h1>
+<p class="lead">${esc(app.line)}</p>
+<p class="status">${esc(app.status)}</p>
+<p class="links">${linkRow('')}</p>
+</div>
+</section>`,
+      color: app.color, dark: app.dark, depth: 1,
+    }),
+  );
+  pageCount++;
+  for (const [kind, html] of Object.entries(app.pages)) {
     const dir = path.join(out, app.slug, kind);
     fs.mkdirSync(dir, { recursive: true });
+    const nav = `<p class="crumbs"><a href="../../">Home</a> › <a href="../">${esc(app.name)}</a> › ${linkRow('../')}</p>`;
     fs.writeFileSync(
       path.join(dir, 'index.html'),
       page({
         title: `${app.name}: ${KINDS[kind]}`,
-        description: kind === 'privacy' ? `${app.name} collects nothing. No accounts, ads or tracking.` : kind === 'support' ? `Help with ${app.name}.` : `The terms of use for ${app.name}.`,
-        body: nav + '\n' + markdown(fs.readFileSync(file, 'utf8')),
-        color: app.color,
-        dark: app.dark,
-        depth: 2,
-        unlisted: true,
+        description: kind === 'privacy' ? `How ${app.name} handles your information.` : kind === 'support' ? `Help with ${app.name}.` : `The terms of use for ${app.name}.`,
+        body: nav + '\n' + html,
+        color: app.color, dark: app.dark, depth: 2,
       }),
     );
+    pageCount++;
   }
 }
 
-const cards = APPS.map(
-  (a) => `<section class="app" style="--light:${a.color};--dark:${a.dark}">
-<img src="images/${a.slug}.png" alt="" width="88" height="88">
+/** Copies an icon at 176 px (twice the 88 px it shows at), using macOS's built-in image tool. */
+function execResize(from, to) {
+  const r = spawnSync('sips', ['-Z', '176', from, '--out', to], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`Could not copy the icon ${from}: ${r.stderr}`);
+}
+
+const card = (a) => {
+  if (!a.slug) {
+    const more = a.email ? ` <a href="mailto:${SUPPORT}">${SUPPORT}</a>` : '';
+    return `<article class="card idea">
 <div>
-<h2>${esc(a.name)}</h2>
+<h3>${esc(a.name)}</h3>
+<p>${esc(a.line)}${more}</p>
+${a.status ? `<p class="status">${esc(a.status)}</p>` : ''}
+</div>
+</article>`;
+  }
+  const kinds = Object.keys(a.pages);
+  const links = kinds.length
+    ? `<p class="links"><a href="${a.slug}/">About</a> · ${kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}</p>`
+    : `<p class="links-soon">Privacy and support pages arrive with the launch.</p>`;
+  return `<article class="card" style="--light:${a.color};--dark:${a.dark}">
+${iconHtml(a, 72, `images/${a.slug}.png`)}
+<div>
+<h3>${kinds.length ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name)}</h3>
 <p>${esc(a.line)}</p>
-<p class="soon">Coming soon to the App Store and Google Play.</p>
-<p class="links"><a href="${a.slug}/privacy/">Privacy policy</a> · <a href="${a.slug}/support/">Support</a></p>
+<p class="status">${esc(a.status)}</p>
+${links}
+</div>
+</article>`;
+};
+
+const shelves = CATEGORIES.map(
+  (c) => `<section class="shelf" id="${c.id}" aria-labelledby="${c.id}-h">
+<h2 id="${c.id}-h">${esc(c.name)}</h2>
+<p class="shelf-blurb">${esc(c.blurb)}</p>
+<div class="cards">
+${c.apps.map(card).join('\n')}
 </div>
 </section>`,
 ).join('\n');
 
-// Today's light: the page shows the first verse and question; today.js swaps in the day's pair.
-// The pick is days since 1 Jan 2000 (the visitor's own date), so it changes at their midnight.
-fs.writeFileSync(
-  path.join(out, 'today.js'),
-  `// Picks today's verse and question for the home page. Stores nothing and sends nothing.
-// Built from today.mjs by build.mjs; edit that file, not this one.
-(function () {
-  var V = ${JSON.stringify(VERSES)};
-  var Q = ${JSON.stringify(QUESTIONS)};
-  var now = new Date();
-  var day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2000, 0, 1)) / 86400000);
-  var v = V[day % V.length], q = Q[day % Q.length];
-  var box = document.getElementById('today');
-  if (!box) return;
-  box.querySelector('.today-verse').classList.toggle('is-jesus', !!v.jesus);
-  document.getElementById('today-text').textContent = v.text;
-  document.getElementById('today-ref').textContent = v.ref + ' (WEB)';
-  document.getElementById('today-q').textContent = q;
-  document.getElementById('today-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-})();
-`,
-);
-const v0 = VERSES[0];
-const today = `<section class="today" id="today" aria-labelledby="today-h">
-<p class="today-label"><span id="today-h">Today’s light</span> <span id="today-date"></span></p>
-<blockquote class="today-verse${v0.jesus ? ' is-jesus' : ''}"><p id="today-text">${esc(v0.text)}</p><cite id="today-ref">${esc(v0.ref)} (WEB)</cite></blockquote>
-<p class="today-q"><strong>For the table tonight:</strong> <span id="today-q">${esc(QUESTIONS[0])}</span></p>
-<p class="today-note">A new verse and question every day. Jesus’ own words are in red.</p>
-</section>`;
-
+const DESCRIPTION = 'Lux Path Studios is a small, independent studio making apps that make life easier, better or more fun.';
 fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
     title: 'Lux Path Studios',
-    description: 'A small, independent studio making thoughtful, family-friendly apps that help you learn, grow and enjoy your day.',
+    description: DESCRIPTION,
     body: `<figure class="hero">
 <video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" style="max-width:100%;height:auto" aria-label="The Lux Path Studios logo animation">
 <source src="logo-animation.mp4" type="video/mp4">
@@ -271,25 +366,27 @@ fs.writeFileSync(
 <figcaption>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</figcaption>
 </figure>
 <script src="hero.js?v=${HERO_V}" defer></script>
-<h1>Lux Path Studios</h1>
-<p class="lead">Light for the path, one day at a time. Lux Path Studios is a small, independent studio making thoughtful apps that help people learn, grow and enjoy their day, with something new on the way. Whatever we make, it should leave you better off than it found you.</p>
-<h2 class="values-h">What we care about</h2>
+<h1>Apps that make life easier, better or more fun.</h1>
+<p class="lead">Lux Path Studios is a small, independent studio, and we don’t stick to one kind of app. A family calendar, a baseball coach for young players, a chess teacher, a game to unwind with: if it can make someone’s day a little brighter, we want to build it.</p>
+<p class="name-note"><em>Lux</em> is Latin for light. That’s the idea behind everything we make: a little more light on your path.</p>
+<h2 class="values-h">How we build</h2>
 <ul class="values">
-<li><strong>Rooted in faith.</strong> Our faith shapes how we work: honesty, kindness and real care for the people who use what we make. Some of our apps are about faith; all of them are made in that spirit.</li>
-<li><strong>Good for you.</strong> Every app should make your day a little better, whether it teaches, helps or is just fun.</li>
+<li><strong>Made to help.</strong> Every app should make your day easier, better or more fun.</li>
+<li><strong>Made with care.</strong> Clear words, thoughtful design and the small details that make an app a pleasure to use.</li>
 <li><strong>Safe for the whole family.</strong> Nothing you’d be uncomfortable letting your kids see.</li>
-<li><strong>Honest and respectful.</strong> Clear words, no tricks to keep you hooked, and real care for your time and privacy.</li>
+<li><strong>Respectful of your time and privacy.</strong> No tricks to keep you hooked, and only the information an app truly needs.</li>
 </ul>
-<p class="motto">Our name comes from Psalm 119:105: “Your word is a lamp to my feet, and a light for my path.” <em>Lux</em> is Latin for light.</p>
-${today}
-<script src="today.js" defer></script>
-${cards}
-<p>Questions? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`,
+<nav class="shelf-nav" aria-label="App categories">
+${CATEGORIES.map((c) => `<a href="#${c.id}">${esc(c.name)}</a>`).join('\n')}
+</nav>
+${shelves}
+<p class="contact">Questions, ideas or help with an app? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`,
     color: '#2F6F8F',
     dark: '#8DBFD6',
     depth: 0,
   }),
 );
+pageCount++;
 
 fs.writeFileSync(
   path.join(out, '404.html'),
@@ -302,5 +399,6 @@ fs.writeFileSync(
     depth: 0,
   }).replaceAll('="./', '="/').replaceAll('srcset="./', 'srcset="/'),   // the 404 page can show at any depth: use root links
 );
+pageCount++;
 
-console.log('Built', path.relative(here, out), 'with', APPS.length * 2 + UNLISTED.length * 3 + 2, 'pages;', VERSES.length, 'verses and', QUESTIONS.length, 'questions in the daily cycle.');
+console.log('Built', path.relative(here, out), 'with', pageCount, 'pages,', APPS.length, 'apps in', CATEGORIES.length, 'categories.');
