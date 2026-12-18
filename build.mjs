@@ -1,8 +1,9 @@
 // Builds luxpathstudios.com. Each app's privacy, support and terms pages are made from that app's own
 // files, so the site always says exactly what the apps say. Run from this folder: node build.mjs
 // Output goes to ./docs (GitHub Pages publishes main › /docs). Nothing here collects anything:
-// no cookies, no analytics, no outside fonts or scripts. The home page has one small script, hero.js,
-// which plays the logo animation once (silently) and adds the "Play with sound" button.
+// no cookies, no analytics, no outside fonts or scripts. The home page uses its own design (home.css) and one
+// small script (home.js) for its effects and the logo film; the other pages use style.css. Neither script stores
+// or sends anything.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -14,7 +15,7 @@ const out = path.join(here, 'docs');
 // Version tags: change whenever the file changes, so browsers fetch the new copy right away
 // instead of a saved one (GitHub Pages lets browsers keep files for 10 minutes).
 const version = (file) => createHash('sha1').update(fs.readFileSync(path.join(here, file))).digest('hex').slice(0, 8);
-const CSS_V = version('style.css'), HERO_V = version('hero.js');
+const CSS_V = version('style.css');
 const SUPPORT = 'support@luxpathstudios.com';
 const PUBLISHED = process.env.PUBLISHED ?? 'November 2026';
 
@@ -185,7 +186,7 @@ function appPages(app) {
   }));
 }
 
-function page({ title, description, body, color, dark, depth }) {
+function page({ title, description, body, color, dark, depth, bodyClass }) {
   const up = depth ? '../'.repeat(depth) : './';
   return `<!doctype html>
 <html lang="en">
@@ -210,7 +211,7 @@ function page({ title, description, body, color, dark, depth }) {
 <link rel="stylesheet" href="${up}style.css?v=${CSS_V}">
 <style>:root{--brand:${color}}@media (prefers-color-scheme: dark){:root{--brand:${dark}}}</style>
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <header class="top"><a class="home" href="${up}"><picture><source srcset="${up}logo-dark.png" media="(prefers-color-scheme: dark)"><img class="logo" src="${up}logo-light.png" alt="Lux Path Studios" width="187" height="60"></picture></a></header>
 <main>
 ${body}
@@ -236,7 +237,6 @@ for (const f of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-51
                  'logo-animation.mp4', 'logo-animation-poster.jpg']) {
   fs.copyFileSync(path.join(here, 'brand', f), path.join(out, f));
 }
-fs.copyFileSync(path.join(here, 'hero.js'), path.join(out, 'hero.js'));
 fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
   name: 'Lux Path Studios', short_name: 'Lux Path', theme_color: '#121A30', background_color: '#121A30', display: 'browser',
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
@@ -300,105 +300,188 @@ function execResize(from, to) {
   if (r.status !== 0) throw new Error(`Could not copy the icon ${from}: ${r.stderr}`);
 }
 
-const card = (a) => {
-  if (!a.slug) {
-    const more = a.email ? ` <a href="mailto:${SUPPORT}">${SUPPORT}</a>` : '';
-    return `<article class="card idea">
-<div>
-<h3>${esc(a.name)}</h3>
-<p>${esc(a.line)}${more}</p>
-${a.status ? `<p class="status">${esc(a.status)}</p>` : ''}
-</div>
-</article>`;
-  }
-  const kinds = Object.keys(a.pages);
-  const links = kinds.length
-    ? `<p class="links"><a href="${a.slug}/">About</a> · ${kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}</p>`
-    : '';
-  return `<article class="card" style="--light:${a.color};--dark:${a.dark}">
-${iconHtml(a, 72, `images/${a.slug}.png?v=${a.v}`)}
-<div>
-<h3>${kinds.length ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name)}</h3>
-<p>${esc(a.line)}</p>
-${a.promise ? `<p class="promise">${esc(a.promise)}</p>\n` : ''}<p class="status">${esc(a.status)}</p>
-${links}
-</div>
-</article>`;
-};
+// ─── Home page: the "Lantern Showcase" design (home.css, home.js) ───────────────────────────────────
+const HOME_CSS_V = version('home.css'), HOME_JS_V = version('home.js');
+fs.copyFileSync(path.join(here, 'home.css'), path.join(out, 'home.css'));
+fs.copyFileSync(path.join(here, 'home.js'), path.join(out, 'home.js'));
 
-const shelves = CATEGORIES.map(
-  (c) => `<section class="shelf" id="${c.id}" aria-labelledby="${c.id}-h">
-<h2 id="${c.id}-h">${esc(c.name)}</h2>
-<p class="shelf-blurb">${esc(c.blurb)}</p>
-<div class="cards">
-${c.apps.map(card).join('\n')}
-</div>
-</section>`,
-).join('\n');
+const img = (a) => `images/${a.slug}.png?v=${a.v}`;
+const linksOf = (a) => {
+  const kinds = Object.keys(a.pages ?? {});
+  return kinds.length ? `<a href="${a.slug}/">About</a> · ${kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}` : '';
+};
+const nameOf = (a) => (Object.keys(a.pages ?? {}).length ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name));
+const BLUEPRINT = `<svg viewBox="0 0 110 110" aria-hidden="true" focusable="false" fill="none" stroke="#8DBFD6" stroke-width="1.2" stroke-opacity=".7"><rect x="15" y="15" width="80" height="80" rx="8" stroke-dasharray="4 4"/><path d="M15 15l80 80M95 15l-80 80"/><circle cx="55" cy="55" r="22"/><path d="M55 5v14M55 91v14M5 55h14M91 55h14"/><path d="M55 41l3.5 10.5L69 55l-10.5 3.5L55 69l-3.5-10.5L41 55l10.5-3.5z" fill="#FFD467" stroke="none"/></svg>`;
+const ideaCard = (i) => `<li><article class="card idea"><div class="art">${BLUEPRINT}</div><div class="body">
+<h3>${esc(i.name)}</h3>
+<p>${esc(i.line)}</p>
+<p class="status">${esc(i.status ?? 'Still an idea.')}</p></div></article></li>`;
+const appCard = (a) => {
+  if (!a.slug) return ideaCard(a);
+  const art = a.icon ? `<img src="${img(a)}" alt="" width="96" height="96">` : `<span class="icon letter" aria-hidden="true">${esc(a.letter)}</span>`;
+  const links = linksOf(a);
+  return `<li><article class="card" style="--accent:${a.dark}"><div class="art">${art}</div><div class="body">
+<h3>${nameOf(a)}</h3>
+<p>${esc(a.line)}</p>
+<p class="status">${esc(a.status)}</p>${links ? `\n<p class="links">${links}</p>` : ''}</div></article></li>`;
+};
+const shelf = (id, name, blurb, items) => `<section class="shelf" id="${id}" aria-labelledby="${id}-h">
+<div class="shelf-head"><div><h2 id="${id}-h">${esc(name)}</h2><p class="blurb">${esc(blurb)}</p></div>
+<div class="arrows"><button type="button" data-dir="-1" aria-label="Scroll ${esc(name)} back">←</button><button type="button" data-dir="1" aria-label="Scroll ${esc(name)} forward">→</button></div></div>
+<ul class="rail" tabindex="0" aria-label="${esc(name)}">
+${items.join('\n')}
+</ul>
+</section>`;
 
 const SPOT = APPS.find((a) => a.slug === 'lumen');   // "Next up": swap this when another app nears launch
-const spotlight = `<section class="spotlight" aria-labelledby="spot-h" style="--light:${SPOT.color};--dark:${SPOT.dark}">
-${iconHtml(SPOT, 104, `images/${SPOT.slug}.png?v=${SPOT.v}`)}
-<div>
-<p class="eyebrow">Next up</p>
-<h2 id="spot-h"><a class="name" href="${SPOT.slug}/">${esc(SPOT.name)}</a></h2>
-<p>${esc(SPOT.spotlight ?? SPOT.line)}</p>
-<p class="status">${esc(SPOT.status)}</p>
-<p class="links"><a href="${SPOT.slug}/">About</a> · ${Object.keys(SPOT.pages).map((k) => `<a href="${SPOT.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}</p>
-</div>
-</section>`;
-const ideas = `<section class="shelf drawing-board" id="ideas" aria-labelledby="ideas-h">
-<h2 id="ideas-h">On the drawing board</h2>
-<p class="shelf-blurb">Ideas we’d love to build next.</p>
-<div class="cards">
-${IDEAS.map((i) => `<article class="card idea"><div><h3>${esc(i.name)}</h3><p>${esc(i.line)}</p><p class="status">Still an idea.</p></div></article>`).join('\n')}
-</div>
-</section>`;
+// The device in the hero shows only apps outside the Faith shelf, plus mosaic tiles for apps still to come.
+const faithSlugs = new Set(CATEGORIES.find((c) => c.id === 'faith').apps.map((a) => a.slug));
+const shown = APPS.filter((a) => a.icon && a !== SPOT && !faithSlugs.has(a.slug));
+const screenApps = [...shown.map((a) => `<div class="app"><img src="${img(a)}" alt=""><span>${esc(a.name)}</span></div>`)];
+for (let t = 1; screenApps.length < 6; t++) screenApps.push(`<div class="app"><i class="tile t${t}"></i><span>&nbsp;</span></div>`);
+const orbs = [shown[0], SPOT, shown[1] ?? SPOT];
+
+const words = ['Apps', 'that', 'make', 'life', ['easier,', '2s'], ['better', '4s'], 'and', ['more', '6s'], ['fun.', '6s']];
+const h1 = words.map((w, i) => Array.isArray(w)
+  ? `<span class="w lit" style="--i:${i};--b:${w[1]}">${w[0]}</span>`
+  : `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
 
 const DESCRIPTION = 'An independent app studio making games, learning tools, planners and faith apps for iPhone, iPad and Android. Made with care.';
-fs.writeFileSync(
-  path.join(out, 'index.html'),
-  page({
-    title: 'Lux Path Studios: Apps that make life easier, better and more fun',
-    description: DESCRIPTION,
-    body: `<figure class="hero">
-<video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" style="max-width:100%;height:auto" aria-label="The Lux Path Studios logo animation">
-<source src="logo-animation.mp4" type="video/mp4">
-</video>
-<button class="hero-sound" id="hero-sound" type="button" hidden>▶ Play with sound</button>
-<figcaption>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</figcaption>
-</figure>
-<script src="hero.js?v=${HERO_V}" defer></script>
-<h1>Apps that make life easier, better and more fun.</h1>
+const TITLE = 'Lux Path Studios: Apps that make life easier, better and more fun';
+fs.writeFileSync(path.join(out, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(TITLE)}</title>
+<meta name="description" content="${esc(DESCRIPTION)}">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0E1426">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lux Path Studios">
+<meta property="og:title" content="${esc(TITLE)}">
+<meta property="og:description" content="${esc(DESCRIPTION)}">
+<meta property="og:image" content="https://luxpathstudios.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="home.css?v=${HOME_CSS_V}">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<div class="wrap">
+<a class="logo-link" href="./"><img class="logo" src="logo-dark.png" alt="Lux Path Studios" width="131" height="42"></a>
+<a class="hello" href="mailto:${SUPPORT}">Say hello</a>
+</div>
+</header>
+
+<main id="main">
+<div class="hero" id="hero">
+<div class="wrap">
+<div>
+<h1><span class="sr">Apps that make life easier, better and more fun.</span><span aria-hidden="true">${h1}</span></h1>
 <p class="lead">We’re a small, independent studio, and we don’t stick to one kind of app. Games, learning tools, planners and more: if it can brighten someone’s day, we want to build it.</p>
 <p class="ctas"><a class="btn primary" href="#apps">See what we’re making</a> <a class="btn" href="mailto:${SUPPORT}">Say hello</a></p>
+<button class="film-btn" id="film-open" type="button" hidden><span class="play" aria-hidden="true">▶</span> Watch our logo film (with sound)</button>
 <p class="name-note"><em>Lux</em> is Latin for light. Everything we make is meant to bring a little more of it to your day.</p>
-${spotlight}
-<nav class="shelf-nav" id="apps" aria-labelledby="nav-h">
+</div>
+<div class="stage" aria-hidden="true">
+<div class="lamp"></div>
+<div class="floaty">
+<div class="device" id="device">
+<div class="back"></div><div class="edge"></div>
+<div class="front">
+<div class="screen">
+<div class="widget"><img src="${img(SPOT)}" alt=""><div><small>Next up</small><b>${esc(SPOT.name)}</b></div></div>
+${screenApps.join('\n')}
+<div class="dock"></div>
+<div class="glare"></div>
+</div>
+</div>
+${orbs.map((a, i) => `<img class="orb o${i + 1}" src="${img(a)}" alt="">`).join('\n')}
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<nav class="catbar" id="apps" aria-labelledby="nav-h">
+<div class="wrap">
 <p class="nav-label" id="nav-h">Browse by category</p>
-${CATEGORIES.map((c) => `<a href="#${c.id}">${esc(c.name)}</a>`).join('\n')}
-<a href="#ideas">On the drawing board</a>
+<ul class="seg" id="seg">
+<li><a href="#next">Next up</a></li>
+${CATEGORIES.map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join('\n')}
+<li><a href="#ideas">On the drawing board</a></li>
+<li class="pill" aria-hidden="true"></li>
+</ul>
+</div>
 </nav>
-${shelves}
-${ideas}
-<h2 class="values-h">How we build</h2>
-<ul class="values">
+
+<div class="wrap">
+<section class="feature rv" id="next" aria-labelledby="spot-h">
+<div class="copy">
+<p class="eyebrow">Next up</p>
+<h2 id="spot-h"><a class="name" href="${SPOT.slug}/">${esc(SPOT.name)}</a></h2>
+<p class="desc">${esc(SPOT.spotlight ?? SPOT.line)}</p>
+<p class="name-note">${esc(SPOT.status)}</p>
+<p class="links" style="margin-top:14px;font-weight:600">${linksOf(SPOT)}</p>
+</div>
+<div class="board3d" aria-hidden="true"><div class="plane"></div><div class="beam"></div><img src="${img(SPOT)}" alt=""></div>
+</section>
+
+${CATEGORIES.map((c) => shelf(c.id, c.name, c.blurb, c.apps.map(appCard))).join('\n\n')}
+
+${shelf('ideas', 'On the drawing board', 'Ideas we’d love to build next.', IDEAS.map(ideaCard))}
+</div>
+
+<section class="paper" aria-labelledby="how-h">
+<div class="wrap">
+<h2 id="how-h">How we build</h2>
+<ul class="statements" id="statements">
 <li><strong>Made to help.</strong> Every app should make your day easier, better or more fun.</li>
 <li><strong>Made with care.</strong> Clear words, thoughtful design and the small details that make an app a joy to use.</li>
 <li><strong>Made for the whole family.</strong> Content you’d happily hand to your kids.</li>
 <li><strong>Fair with your time and data.</strong> No tricks to keep you hooked. Each app asks only for what it truly needs, and its privacy page says exactly what that is.</li>
 </ul>
-<section class="cta-band" aria-labelledby="custom-h">
+</div>
+</section>
+
+<section class="custom" id="custom" aria-labelledby="custom-h">
+<div class="wrap">
+<div class="rv">
 <h2 id="custom-h">Made for You</h2>
 <p>Need an app or a website for your team, club or small business? We design and build both, made just for you. Tell us your idea and we’ll help bring it to life.</p>
 <p><a class="btn primary" href="mailto:${SUPPORT}">Email us</a></p>
 <p class="small">Questions or help with one of our apps? Same address: <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
-</section>`,
-    color: '#2F6F8F',
-    dark: '#8DBFD6',
-    depth: 0,
-  }),
-);
+</div>
+<div class="mock rv" aria-hidden="true">
+<div class="browser"><div class="chrome"><i></i><i></i><i></i></div><div class="page"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="phone"><div class="scr"><i></i><i></i><i></i><i></i><b></b><b></b></div></div>
+</div>
+</div>
+</section>
+</main>
+
+<div class="wrap">
+<footer>
+<p>© ${new Date().getFullYear()} Lux Path Studios · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
+<p>This site sets no cookies and collects nothing.</p>
+</footer>
+</div>
+
+<dialog class="film" id="film" aria-label="The Lux Path Studios logo film">
+<video controls playsinline preload="none" poster="logo-animation-poster.jpg"><source src="logo-animation.mp4" type="video/mp4"></video>
+<div class="bar"><span>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</span><button class="close" type="button">Close</button></div>
+</dialog>
+<script src="home.js?v=${HOME_JS_V}" defer></script>
+</body>
+</html>
+`);
 pageCount++;
 
 fs.writeFileSync(

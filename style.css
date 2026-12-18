@@ -1,12 +1,71 @@
-/* luxpathstudios.com: the apps' warm white and ink, system fonts only (nothing loaded from elsewhere). */
+/* ==========================================================================
+   luxpathstudios.com
+   The apps' warm white and ink, with the Night brand palette for accents.
+   System fonts only; nothing is loaded from anywhere else.
+
+   Contents
+   1. Tokens (colour, type, spacing, widths)
+   2. Base
+   3. Page frame (header, main, footer) and the two widths
+   4. Type and prose
+   5. Buttons and focus
+   6. Home: intro (hero video + headline)
+   7. Home: spotlight
+   8. Home: category nav
+   9. Home: shelves and cards
+   10. Home: values and the "Made for You" band
+   11. App pages
+   12. Touch, motion, print
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
 :root {
+  color-scheme: light dark;
+
+  /* Surfaces and text (light) */
   --bg: #FAF8F5;
   --surface: #FFFFFF;
   --text: #1F2A37;
-  --muted: #5E6B78;
+  --muted: #5E6B78;            /* 5.1:1 on --bg */
   --border: #E8E4DE;
-  --brand: #2F6F8F;
-  color-scheme: light dark;
+  --brand: #2F6F8F;            /* page() overrides this per page */
+
+  /* Night brand palette */
+  --night: #121A30;
+  --navy: #1F2A44;
+  --gold: #FFD467;
+  --gold-deep: #F2C14E;
+  --cream: #F3EADB;
+  --terracotta: #C5603B;
+
+  /* Warm accent: --glow for lines and borders, --glow-text where it is text (AA) */
+  --glow: #E0951F;
+  --glow-text: #8A5300;        /* 6.3:1 on white */
+  --focus: var(--brand);
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --fs-small: .875rem;                                   /* 14px */
+  --fs-body: 1.0625rem;                                  /* 17px */
+  --fs-lead: clamp(1.0625rem, 1rem + .35vw, 1.25rem);    /* 17 → 20 */
+  --fs-h1: clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem);     /* 28 → 44 */
+  --fs-h2: clamp(1.375rem, 1.15rem + 1vw, 1.75rem);      /* 22 → 28 */
+  --fs-h3: 1.1875rem;                                    /* 19 */
+
+  /* Spacing scale (4px base) */
+  --s1: .25rem;  --s2: .5rem;  --s3: .75rem;  --s4: 1rem;
+  --s5: 1.5rem;  --s6: 2rem;   --s7: 3rem;    --s8: 4rem;
+  --section: clamp(2.5rem, 1.5rem + 3vw, 4rem);          /* space between home sections */
+
+  /* Widths */
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --w-text: 46rem;             /* app and policy pages: ~70ch of prose */
+  --w-wide: 72rem;             /* home page: room for 3 card columns */
+  --measure: 70ch;
+
+  --radius: 16px;
+  --radius-lg: 20px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,98 +74,399 @@
     --text: #ECEFF2;
     --muted: #AEB8C2;
     --border: #2E363F;
+    --glow: #F5B544;
+    --glow-text: #F5B544;
   }
 }
-* { box-sizing: border-box; }
+
+/* 2. Base ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: var(--fs-body)/1.6 var(--font);
+  overflow-wrap: break-word;   /* long emails and URLs never push the page sideways */
 }
-.top, main, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
-.top { padding-top: 20px; }
-.home { color: var(--text); font-weight: 700; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-size: 20px; display: inline-block; }
-.home .logo { display: block; height: 60px; width: auto; }
-.home:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
-/* Home page logo animation (Night, the main brand theme, in both light and dark mode) */
-.hero { position: relative; margin: 20px 0 4px; }
-.hero video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: #121A30; }
-.hero-sound { position: absolute; right: 12px; top: 12px; font: inherit; font-size: 14px; font-weight: 600; color: #F3EADB; background: rgba(18, 26, 48, .72); border: 1px solid rgba(255, 212, 103, .55); border-radius: 99px; padding: 7px 14px; cursor: pointer; }
-.hero-sound:hover { background: rgba(18, 26, 48, .92); }
-.hero-sound:focus-visible { outline: 2px solid #FFD467; outline-offset: 2px; }
-.hero figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: right; }
-main { padding-top: 8px; padding-bottom: 32px; }
-h1 { font-family: Georgia, "Times New Roman", serif; font-size: 34px; line-height: 1.2; margin: 24px 0 8px; }
-h2 { font-family: Georgia, "Times New Roman", serif; font-size: 24px; line-height: 1.25; margin: 28px 0 6px; }
-h3 { font-size: 18px; margin: 24px 0 4px; }
-p, li { margin: 8px 0; }
-ul { padding-left: 22px; }
-a { color: var(--brand); text-underline-offset: 2px; }
-strong { font-weight: 650; }
-.lead { font-size: 19px; color: var(--muted); }
-.crumbs { font-size: 15px; color: var(--muted); }
-.status { color: var(--muted); font-size: 15px; margin: 4px 0; }
-.links { font-weight: 600; margin: 6px 0 0; }
-.links-soon { color: var(--muted); font-size: 14px; font-style: italic; margin: 6px 0 0; }
-footer { border-top: 1px solid var(--border); padding-top: 12px; padding-bottom: 32px; color: var(--muted); font-size: 15px; }
-@media (max-width: 480px) {
-  h1 { font-size: 28px; }
+img, video { max-width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
-/* Mission and values (home page) */
-.values-h { font-size: 20px; margin-top: 22px; }
-.values { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
-.values li { margin: 0; padding-left: 16px; border-left: 3px solid var(--border); }
-.name-note { color: var(--muted); font-size: 16px; }
-:root { --glow: #E0951F; }
-@media (prefers-color-scheme: dark) { :root { --glow: #F5B544; } }
 
-/* App categories (home page) */
-.shelf-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 4px; }
-.shelf-nav a { font-size: 15px; font-weight: 600; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 6px 14px; }
+/* 3. Page frame ------------------------------------------------------------ */
+/* One width variable drives header, main and footer so they always line up.
+   Text pages stay at reading width; the home page widens. */
+body { --w: var(--w-text); }
+body.page-home { --w: var(--w-wide); }
+body:has(.hero) { --w: var(--w-wide); }   /* same thing, works before build.mjs adds the class */
+
+.top, main, footer {
+  width: min(100% - 2 * var(--gutter), var(--w));
+  margin-inline: auto;
+}
+.top { padding-top: clamp(var(--s4), 2.5vw, var(--s5)); }
+.home {
+  display: inline-block;
+  color: var(--text);
+  font: 700 1.25rem var(--serif);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.home .logo { display: block; height: clamp(44px, 4vw + 30px, 60px); width: auto; }
+main { padding-block: var(--s2) var(--s7); }
+footer {
+  border-top: 1px solid var(--border);
+  padding-block: var(--s3) var(--s6);
+  color: var(--muted);
+  font-size: .9375rem;
+}
+footer p { margin: var(--s2) 0; }
+
+/* 4. Type and prose -------------------------------------------------------- */
+h1, h2 { font-family: var(--serif); text-wrap: balance; }
+h1 { font-size: var(--fs-h1); line-height: 1.15; margin: var(--s5) 0 var(--s2); letter-spacing: -.01em; }
+h2 { font-size: var(--fs-h2); line-height: 1.25; margin: var(--s6) 0 var(--s2); }
+h3 { font-size: 1.125rem; line-height: 1.3; margin: var(--s5) 0 var(--s1); }
+p, li { margin: var(--s2) 0; }
+ul, ol { padding-left: 1.4em; }
+a { color: var(--brand); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+strong { font-weight: 650; }
+
+/* Comfortable reading measure for running text (policy pages, intro copy). */
+main > :is(p, ul, ol, h1, h2, h3) { max-width: var(--measure); }
+main > :is(ul, ol) li + li { margin-top: var(--s2); }
+
+.lead { font-size: var(--fs-lead); line-height: 1.55; color: var(--muted); max-width: 60ch; text-wrap: pretty; }
+.crumbs { font-size: .9375rem; color: var(--muted); margin-top: var(--s4); }
+.status { color: var(--muted); font-size: .9375rem; margin: var(--s1) 0; }
+.links { font-weight: 600; margin: var(--s2) 0 0; }
+.links-soon { color: var(--muted); font-size: var(--fs-small); font-style: italic; margin: var(--s2) 0 0; }
+.eyebrow, .nav-label {
+  margin: 0;
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.eyebrow { color: var(--glow-text); }
+.nav-label { color: var(--muted); }
+
+/* 5. Buttons and focus ----------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .55rem 1.35rem;
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+}
+.btn:hover { border-color: var(--glow); }
+.btn.primary { background: var(--night); color: var(--gold); border-color: var(--night); }
+.btn.primary:hover { background: var(--navy); border-color: var(--navy); }
+@media (prefers-color-scheme: dark) {
+  .btn.primary { background: var(--gold); color: var(--night); border-color: var(--gold); }
+  .btn.primary:hover { background: var(--gold-deep); border-color: var(--gold-deep); }
+}
+
+/* One clear focus ring everywhere (keyboard only). */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.btn:focus-visible, .shelf-nav a:focus-visible { border-radius: 99px; }
+
+/* 6. Home: intro ------------------------------------------------------------
+   Phones and tablets: video on top, words underneath.
+   From 960px: video and words side by side (needs the .intro wrapper). */
+.hero { position: relative; margin: var(--s4) 0 var(--s1); }
+.hero video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: var(--night);
+}
+main > .hero { max-width: 60rem; }   /* fallback without the .intro wrapper: never a giant video */
+.hero-sound {
+  position: absolute;
+  top: var(--s3);
+  right: var(--s3);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  font: 600 var(--fs-small)/1 var(--font);
+  color: var(--cream);
+  background: rgba(18, 26, 48, .72);
+  border: 1px solid rgba(255, 212, 103, .55);
+  border-radius: 99px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.hero-sound:hover { background: rgba(18, 26, 48, .92); }
+.hero-sound:focus-visible { outline-color: var(--gold); border-radius: 99px; }
+@media (max-width: 30rem) {
+  .hero-sound { top: var(--s2); right: var(--s2); padding: 0 var(--s3); font-size: .8125rem; }
+}
+.hero figcaption { margin-top: var(--s1); font-size: .75rem; color: var(--muted); text-align: right; }
+
+.intro-text > :first-child { margin-top: var(--s5); }
+.ctas { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s5) 0 var(--s3); }
+.name-note { color: var(--muted); font-size: 1rem; max-width: 60ch; }
+
+@media (min-width: 60rem) {
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(var(--s6), 4vw, var(--s8));
+    align-items: center;
+    margin-top: var(--s5);
+  }
+  .intro .hero { margin: 0; }
+  .intro-text > :first-child { margin-top: 0; }
+  .intro .ctas { margin-top: var(--s5); }
+}
+
+/* 7. Home: spotlight ------------------------------------------------------- */
+.spotlight {
+  display: flex;
+  gap: clamp(var(--s4), 3vw, var(--s6));
+  align-items: center;
+  margin: var(--section) 0 var(--s2);
+  padding: clamp(var(--s4), 3vw, var(--s6));
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glow);
+  background: linear-gradient(135deg, rgba(224, 149, 31, .12), transparent 60%), var(--surface);
+}
+.spotlight > div { max-width: 62ch; }
+.spotlight .icon { width: clamp(80px, 10vw, 120px); height: auto; }
+.spotlight h2 { margin: var(--s1) 0 var(--s1); }
+.spotlight a { color: var(--light); }
+.spotlight a.name { color: var(--text); text-decoration: none; }
+.spotlight a.name:hover { text-decoration: underline; }
+@media (prefers-color-scheme: dark) { .spotlight a:not(.name) { color: var(--dark); } }
+@media (max-width: 30rem) {
+  .spotlight { flex-direction: column; align-items: flex-start; }
+}
+
+/* 8. Home: category nav -----------------------------------------------------
+   Sticks to the top while you scroll the shelves, so any category is one tap
+   away. Under 70rem: one row that scrolls sideways. Wider: label and pills in one row. */
+.shelf-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: var(--section) 0 0;
+  padding-block: var(--s2);
+  background: var(--bg);
+  /* full-bleed background behind the sticky bar */
+  box-shadow: 0 0 0 100vmax var(--bg);
+  clip-path: inset(0 -100vmax);
+  scroll-margin-top: 0;
+}
+@supports (background: color-mix(in srgb, red, blue)) {
+  .shelf-nav {
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+}
+.nav-label { flex: none; margin-right: var(--s2); }
+.shelf-nav a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s4);
+  font-size: .9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+}
 .shelf-nav a:hover { border-color: var(--glow); }
-.shelf { scroll-margin-top: 12px; padding-top: 6px; }
-.shelf h2 { margin-top: 34px; padding-bottom: 6px; border-bottom: 2px solid var(--glow); display: inline-block; }
-.shelf-blurb { color: var(--muted); margin-top: 4px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 12px; }
-.card { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
-.card h3 { margin: 0 0 2px; font-size: 19px; }
-.card p { margin: 4px 0; font-size: 16px; }
+
+/* Below 70rem the pills don't fit in one row: make it a single row that scrolls
+   sideways (swipe on touch, trackpad or the thin scrollbar on desktop), with a
+   soft fade at the right edge. The label stays for screen readers only. */
+@media (max-width: 69.99rem) {
+  .shelf-nav {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    clip-path: none;
+    box-shadow: none;
+  }
+  .shelf-nav::-webkit-scrollbar { display: none; }
+  .shelf-nav a { scroll-snap-align: start; }
+  .shelf-nav::after { content: ""; flex: none; width: var(--s5); }  /* room past the last pill */
+  .nav-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+}
+@media (max-width: 69.99rem) and (pointer: fine) {
+  .shelf-nav { scrollbar-width: thin; -webkit-mask-image: none; mask-image: none; }
+  .shelf-nav::-webkit-scrollbar { display: block; height: 6px; }
+  .shelf-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+}
+/* Short landscape phones: don't give up a slice of a small screen. */
+@media (max-height: 30rem) {
+  .shelf-nav { position: static; }
+}
+
+/* 9. Home: shelves and cards ----------------------------------------------- */
+.shelf { scroll-margin-top: 4.5rem; }   /* clears the sticky nav after a jump */
+.shelf h2 {
+  display: inline-block;
+  margin-top: var(--section);
+  padding-bottom: var(--s1);
+  border-bottom: 2px solid var(--glow);
+}
+.shelf-blurb { color: var(--muted); margin-top: var(--s1); max-width: 60ch; }
+
+/* 1 column on phones, 2 on tablets, 3 on desktops (min card width 20rem). */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+.card {
+  display: flex;
+  flex-wrap: wrap;              /* very narrow screens: icon drops above the text */
+  gap: var(--s3) .875rem;
+  align-items: flex-start;
+  padding: clamp(var(--s4), 2vw, 1.25rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.card > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+.card .links { margin-top: auto; padding-top: var(--s2); }   /* links line up at the bottom */
+.card h3 { margin: 0 0 var(--s1); font-size: var(--fs-h3); }
+.card p { margin: var(--s1) 0; font-size: 1rem; }
+.card .status { font-size: .9375rem; }
 .card a { color: var(--light); }
 .card a.name { color: var(--text); text-decoration: none; }
 .card a.name:hover { text-decoration: underline; }
-@media (prefers-color-scheme: dark) { .card a { color: var(--dark); } }
+@media (prefers-color-scheme: dark) { .card a:not(.name) { color: var(--dark); } }
+@media (hover: hover) {
+  .card:not(.idea):hover { border-color: color-mix(in srgb, var(--light, var(--brand)) 45%, var(--border)); box-shadow: 0 6px 20px -12px rgba(18, 26, 48, .35); }
+}
+@media (hover: hover) and (prefers-color-scheme: dark) {
+  .card:not(.idea):hover { border-color: color-mix(in srgb, var(--dark, var(--brand)) 45%, var(--border)); box-shadow: none; }
+}
+
 .card.idea { background: transparent; border-style: dashed; }
 .card.idea h3 { color: var(--muted); }
 .card.idea a { color: var(--brand); }
-.icon { flex: none; border-radius: 22%; }
-.icon.letter { display: inline-grid; place-items: center; background: var(--light, var(--brand)); color: #fff; font: 700 34px/1 Georgia, "Times New Roman", serif; }
-.app-hero .icon.letter { font-size: 56px; background: var(--brand); }
-
-/* An app's own page (luxpathstudios.com/<app>/) */
-.app-hero { display: flex; gap: 20px; align-items: flex-start; margin-top: 16px; }
-.app-hero h1 { margin-top: 0; }
-@media (max-width: 480px) { .app-hero { flex-direction: column; } .cards { grid-template-columns: 1fr; } }
-
-/* Marketing touches (home page) */
-.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
-.btn { display: inline-block; font-weight: 650; font-size: 16px; text-decoration: none; border-radius: 99px; padding: 10px 20px; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
-.btn.primary { background: #121A30; color: #FFD467; border-color: #121A30; }
-@media (prefers-color-scheme: dark) { .btn.primary { background: #FFD467; color: #121A30; border-color: #FFD467; } }
-.btn:hover { filter: brightness(1.08); }
-.spotlight { display: flex; gap: 20px; align-items: center; margin: 30px 0 8px; padding: 22px; border-radius: 20px; border: 1px solid var(--glow); background: linear-gradient(135deg, rgba(224, 149, 31, .12), transparent 60%), var(--surface); }
-.spotlight h2 { margin: 2px 0 4px; }
-.spotlight a { color: var(--light); }
-@media (prefers-color-scheme: dark) { .spotlight a { color: var(--dark); } }
-.spotlight a.name { color: var(--text); text-decoration: none; }
-.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--glow); }
-.nav-label { width: 100%; margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.promise { font-size: 14px !important; font-weight: 600; color: var(--text); }
-.drawing-board .card { padding: 12px 16px; opacity: .85; }
 .drawing-board h2 { border-bottom-color: var(--border); }
-.cta-band { margin: 40px 0 8px; padding: 26px; border-radius: 20px; background: #121A30; color: #F3EADB; }
-.cta-band h2 { margin-top: 0; color: #FFD467; }
-.cta-band a { color: #FFD467; }
-.cta-band .btn.primary { background: #FFD467; color: #121A30; border-color: #FFD467; }
-.cta-band .small { font-size: 15px; color: #C9C2B4; }
-@media (max-width: 480px) { .spotlight { flex-direction: column; align-items: flex-start; } }
+.drawing-board .card { padding-block: var(--s3); }
+.promise { font-size: var(--fs-small) !important; font-weight: 600; color: var(--text); }
+
+.icon { flex: none; border-radius: 22%; }
+.icon.letter {
+  display: inline-grid;
+  place-items: center;
+  background: var(--light, var(--brand));
+  color: #fff;
+  font: 700 34px/1 var(--serif);
+}
+
+/* 10. Home: values and the "Made for You" band ---------------------------- */
+.values-h { font-size: 1.25rem; margin-top: var(--section); }
+.values {
+  list-style: none;
+  padding: 0;
+  margin: var(--s3) 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s3) var(--s6);
+  max-width: none;
+}
+.values li { margin: 0; padding-left: var(--s4); border-left: 3px solid var(--border); }
+
+.cta-band {
+  --focus: var(--gold);
+  margin: var(--section) 0 var(--s2);
+  padding: clamp(var(--s5), 4vw, var(--s7));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 212, 103, .14), transparent 55%),
+    var(--night);
+  color: var(--cream);
+}
+.cta-band > * { max-width: 60ch; }
+.cta-band h2 { margin-top: 0; color: var(--gold); }
+.cta-band a { color: var(--gold); }
+.cta-band .btn.primary { background: var(--gold); color: var(--night); border-color: var(--gold); }
+.cta-band .btn.primary:hover { background: var(--gold-deep); border-color: var(--gold-deep); }
+.cta-band .small { font-size: .9375rem; color: #C9C2B4; }
+@media (prefers-color-scheme: dark) {
+  .cta-band { border: 1px solid rgba(255, 212, 103, .25); }
+}
+
+/* 11. App pages (luxpathstudios.com/<app>/) -------------------------------- */
+.app-hero {
+  display: flex;
+  gap: clamp(var(--s4), 3vw, var(--s5));
+  align-items: flex-start;
+  margin-top: var(--s5);
+}
+.app-hero > div { min-width: 0; }
+.app-hero h1 { margin-top: 0; }
+.app-hero .icon.letter { font-size: 56px; background: var(--brand); }
+@media (max-width: 30rem) {
+  .app-hero { flex-direction: column; }
+  .app-hero img.icon { width: 96px; height: auto; }
+}
+
+/* 12. Touch, motion, print ------------------------------------------------- */
+/* On touch screens, give inline text links a taller hit area without moving
+   any text (vertical padding on inline elements doesn't change the layout). */
+@media (pointer: coarse) {
+  .links a, .crumbs a, footer a, .cta-band .small a { padding-block: .5em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .shelf-nav a, .card, .hero-sound {
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .2s ease, color .15s ease;
+  }
+}
+
+@media print {
+  .hero, .shelf-nav, .ctas { display: none; }
+  body { background: #fff; color: #000; }
+  .top, main, footer { width: auto; }
+  .card, .spotlight, .cta-band { break-inside: avoid; box-shadow: none; }
+  .cta-band { background: none; color: #000; border: 1px solid #999; }
+  .cta-band h2, .cta-band a { color: #000; }
+}
