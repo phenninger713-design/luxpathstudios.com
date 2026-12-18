@@ -199,7 +199,7 @@ function page({ title, description, body, color, dark, depth, bodyClass }) {
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="manifest" href="${up}site.webmanifest">
-<meta name="theme-color" content="#121A30">
+<meta name="theme-color" content="#0E1426">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lux Path Studios">
 <meta property="og:title" content="${esc(title)}">
@@ -209,17 +209,17 @@ function page({ title, description, body, color, dark, depth, bodyClass }) {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}style.css?v=${CSS_V}">
-<style>:root{--brand:${color}}@media (prefers-color-scheme: dark){:root{--brand:${dark}}}</style>
+<style>:root{--brand:${dark}}</style>
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
-<header class="top"><a class="home" href="${up}"><picture><source srcset="${up}logo-dark.png" media="(prefers-color-scheme: dark)"><img class="logo" src="${up}logo-light.png" alt="Lux Path Studios" width="187" height="60"></picture></a></header>
+<header class="top"><div class="bar"><a class="home" href="${up}"><img class="logo" src="${up}logo-dark.png" alt="Lux Path Studios" width="131" height="42"></a><a class="hello" href="mailto:${SUPPORT}">Say hello</a></div></header>
 <main>
 ${body}
 </main>
-<footer>
+<footer><div class="bar">
 <p>© ${new Date().getFullYear()} Lux Path Studios · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
 <p>This site sets no cookies and collects nothing.</p>
-</footer>
+</div></footer>
 </body>
 </html>
 `;
@@ -270,7 +270,7 @@ ${iconHtml(app, 120, `../images/${app.slug}.png?v=${app.v}`)}
 <h1>${esc(app.name)}</h1>
 <p class="lead">${esc(app.line)}</p>
 <p class="status">${esc(app.status)}</p>
-<p class="links">${linkRow('')}</p>
+<p class="links">${kinds.map((k) => `<a href="${k}/">${SHORT[k]}</a>`).join('')}</p>
 </div>
 </section>`,
       color: app.color, dark: app.dark, depth: 1,
@@ -489,9 +489,9 @@ fs.writeFileSync(
   page({
     title: 'Page not found · Lux Path Studios',
     description: 'Page not found.',
-    body: '<h1>Page not found</h1><p><a href="/">Go to the home page</a></p>',
+    body: '<h1>Page not found</h1><p class="lead">That page has wandered off the path.</p><p class="links"><a href="/">Go to the home page</a></p>',
     color: '#2F6F8F',
-    dark: '#8DBFD6',
+    dark: '#FFD467',
     depth: 0,
   }).replaceAll('="./', '="/').replaceAll('srcset="./', 'srcset="/'),   // the 404 page can show at any depth: use root links
 );
