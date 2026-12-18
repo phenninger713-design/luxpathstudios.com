@@ -82,9 +82,31 @@ footer { border-top: 1px solid var(--border); padding-top: 12px; padding-bottom:
 .icon { flex: none; border-radius: 22%; }
 .icon.letter { display: inline-grid; place-items: center; background: var(--light, var(--brand)); color: #fff; font: 700 34px/1 Georgia, "Times New Roman", serif; }
 .app-hero .icon.letter { font-size: 56px; background: var(--brand); }
-.contact { margin-top: 34px; }
 
 /* An app's own page (luxpathstudios.com/<app>/) */
 .app-hero { display: flex; gap: 20px; align-items: flex-start; margin-top: 16px; }
 .app-hero h1 { margin-top: 0; }
 @media (max-width: 480px) { .app-hero { flex-direction: column; } .cards { grid-template-columns: 1fr; } }
+
+/* Marketing touches (home page) */
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+.btn { display: inline-block; font-weight: 650; font-size: 16px; text-decoration: none; border-radius: 99px; padding: 10px 20px; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+.btn.primary { background: #121A30; color: #FFD467; border-color: #121A30; }
+@media (prefers-color-scheme: dark) { .btn.primary { background: #FFD467; color: #121A30; border-color: #FFD467; } }
+.btn:hover { filter: brightness(1.08); }
+.spotlight { display: flex; gap: 20px; align-items: center; margin: 30px 0 8px; padding: 22px; border-radius: 20px; border: 1px solid var(--glow); background: linear-gradient(135deg, rgba(224, 149, 31, .12), transparent 60%), var(--surface); }
+.spotlight h2 { margin: 2px 0 4px; }
+.spotlight a { color: var(--light); }
+@media (prefers-color-scheme: dark) { .spotlight a { color: var(--dark); } }
+.spotlight a.name { color: var(--text); text-decoration: none; }
+.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--glow); }
+.nav-label { width: 100%; margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.promise { font-size: 14px !important; font-weight: 600; color: var(--text); }
+.drawing-board .card { padding: 12px 16px; opacity: .85; }
+.drawing-board h2 { border-bottom-color: var(--border); }
+.cta-band { margin: 40px 0 8px; padding: 26px; border-radius: 20px; background: #121A30; color: #F3EADB; }
+.cta-band h2 { margin-top: 0; color: #FFD467; }
+.cta-band a { color: #FFD467; }
+.cta-band .btn.primary { background: #FFD467; color: #121A30; border-color: #FFD467; }
+.cta-band .small { font-size: 15px; color: #C9C2B4; }
+@media (max-width: 480px) { .spotlight { flex-direction: column; align-items: flex-start; } }

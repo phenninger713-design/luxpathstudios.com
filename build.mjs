@@ -28,25 +28,25 @@ const CATEGORIES = [
   {
     id: 'faith',
     name: 'Faith',
-    blurb: 'The Bible, prayer and the life of Jesus, made simple and welcoming for anyone who’s curious.',
+    blurb: 'Short, friendly apps about the Bible, prayer and the life of Jesus, for anyone who’s curious.',
     apps: [
       {
         slug: 'seasoned-faith', name: 'Seasoned Faith', status: SOON,
-        line: 'Answers to big questions about God, Jesus and the Bible, with short daily lessons and a place to shape your own story.',
+        line: 'Clear answers to big questions about God, Jesus and the Bible, with short daily lessons and a place to tell your own story.',
         draft: path.join(docs, 'Seasoned Faith', 'docs', 'Privacy policy and support — draft.md'),
         icon: path.join(docs, 'Seasoned Faith', 'assets', 'images', 'icon.png'),
         color: '#2F6F8F', dark: '#8DBFD6',
       },
       {
         slug: 'worship-path', name: 'Worship Path', status: SOON,
-        line: 'Learn to pray out loud, in your own words, with four simple steps.',
+        line: 'Learn to pray out loud, in your own words, with four simple steps. Pray for others and send them a prayer card.',
         draft: path.join(docs, 'Worship Path', 'docs', 'Privacy policy and support — draft.md'),
         icon: path.join(docs, 'Worship Path', 'assets', 'images', 'icon.png'),
         color: '#3A6B57', dark: '#8FC2AA',
       },
       {
         slug: 'gospel-seed', name: 'Gospel Seed', status: SOON,
-        line: 'Everything Jesus said and did, one short lesson at a time, through the four Gospels.',
+        line: 'Everything Jesus said and did, in short lessons of about four minutes, through all four Gospels.',
         draft: path.join(docs, 'Gospel Seed', 'docs', 'Privacy policy and support — draft.md'),
         icon: path.join(docs, 'Gospel Seed', 'assets', 'images', 'icon.png'),
         color: '#5B4B8A', dark: '#B8A9E3',
@@ -64,30 +64,25 @@ const CATEGORIES = [
   {
     id: 'learn',
     name: 'Learning & Skills',
-    blurb: 'Learn by doing: see it, try it, get it, at any age.',
+    blurb: 'Learn by doing: see it, try it, get it.',
     apps: [
       {
         slug: 'know-the-play', name: 'Know the Play', status: 'In development for iPad, iPhone and Android.',
-        line: 'Baseball IQ for young players: see the situation, tap where the ball goes, and learn every position.',
+        line: 'Baseball smarts for young players. See the game situation, tap where the ball goes, and learn every position on the field.',
         icon: path.join(docs, 'Know the Play', 'assets', 'images', 'icon.png'),
         color: '#1B3554', dark: '#FFC83D',
       },
-      { name: 'A 3D anatomy trainer', line: 'Explore the body in 3D and practise real procedures, for medical learners.', status: 'In the workshop' },
+      { name: 'A 3D anatomy trainer', line: 'Explore the body in 3D, then practice real procedures in a virtual X-ray room. Made for medical learners.', status: 'In the workshop' },
     ],
   },
   {
     id: 'organize',
     name: 'Organize & Plan',
-    blurb: 'Calendars and tools that keep busy lives and busy teams on track.',
+    blurb: 'Tools that keep busy teams on the same page.',
     apps: [
       {
-        slug: 'kinlane', name: 'Kinlane', status: 'In development for iPhone and iPad.',
-        line: 'The family calendar that knows who’s where, and who’s got it.',
-        letter: 'K', color: '#9A5A12', dark: '#E8912D',
-      },
-      {
-        slug: 'rephuddle', name: 'RepHuddle', status: 'Coming soon.',
-        line: 'A team calendar and account organizer for medical device sales reps: who’s covering what today, and what to know about every account.',
+        slug: 'rephuddle', name: 'RepHuddle', status: 'Coming soon for iPhone, iPad and Android.',
+        line: 'A team calendar for medical device sales reps. See who’s covering what today, and everything the team knows about each account.',
         icon: path.join(docs, 'Rep Calendar App', 'app', 'assets', 'images', 'icon.png'),
         color: '#2B45E0', dark: '#9DABFF',
         // The app links here (Rep Calendar App › app › src › data › contact.ts).
@@ -102,7 +97,8 @@ const CATEGORIES = [
     apps: [
       {
         slug: 'lumen', name: 'LUMEN Chess', status: 'Coming soon for iPhone, iPad and Mac.',
-        line: 'A beautiful 3D chess game that teaches you, from your very first move to expert.',
+        line: 'A beautiful 3D chess game that teaches you, from your very first move to expert. Free to start.',
+        spotlight: 'A beautiful 3D chess game that teaches you, from your very first move to expert. Free to start, with one purchase for the full game.',
         icon: path.join(docs, 'LUMEN', 'LumenChess', 'LumenChess', 'Assets.xcassets', 'AppIcon.appiconset', 'icon-1024.png'),
         color: '#7A5A12', dark: '#E5B95C',
         // The app shows this same privacy policy in Settings › Privacy.
@@ -112,28 +108,15 @@ const CATEGORIES = [
           terms: path.join(docs, 'LUMEN', 'docs', 'legal', 'terms-of-use.md'),
         },
       },
-      { name: 'An open-world adventure', line: 'Walk, climb and swim through the hills and villages around the Sea of Galilee, 2,000 years ago.', status: 'In the workshop' },
-      { name: 'A virtual reality game', line: 'Made for Meta Quest headsets.', status: 'In the workshop' },
+      { name: 'An open-world adventure', line: 'Walk, climb and swim through the hills and lakeside villages around the Sea of Galilee, 2,000 years ago.', status: 'In the workshop' },
+      { name: 'A virtual reality game', line: 'A new world to step into, made for Meta Quest headsets.', status: 'In the workshop' },
     ],
   },
-  {
-    id: 'health',
-    name: 'Health & Wellness',
-    blurb: 'Simple help for moving more, resting well and feeling good.',
-    apps: [{ name: 'Coming soon', line: 'The first app in this shelf is still an idea. Watch this space.' }],
-  },
-  {
-    id: 'home',
-    name: 'Family & Home',
-    blurb: 'Help for the everyday business of running a home and looking after the people in it.',
-    apps: [{ name: 'Coming soon', line: 'Like keeping a family’s important papers, accounts and plans together in one safe place.' }],
-  },
-  {
-    id: 'custom',
-    name: 'Made for You',
-    blurb: 'Custom apps for churches, teams and small businesses.',
-    apps: [{ name: 'Have an idea?', line: 'If an app would make your group’s life easier, we’d love to hear about it.', email: true }],
-  },
+];
+// "On the drawing board": ideas, shown smaller and dimmer than real apps.
+const IDEAS = [
+  { name: 'Health & Wellness', line: 'Simple help for moving more, resting well and feeling good.' },
+  { name: 'Family & Home', line: 'One safe place for a family’s important papers, accounts and plans.' },
 ];
 const APPS = CATEGORIES.flatMap((c) => c.apps).filter((a) => a.slug);
 const KINDS = { privacy: 'Privacy Policy', support: 'Support', terms: 'Terms of Use' };
@@ -233,7 +216,7 @@ function page({ title, description, body, color, dark, depth }) {
 ${body}
 </main>
 <footer>
-<p>Lux Path Studios · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
+<p>© ${new Date().getFullYear()} Lux Path Studios · An independent app studio · <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
 <p>This site sets no cookies and collects nothing.</p>
 </footer>
 </body>
@@ -268,6 +251,7 @@ const iconHtml = (a, size, src) =>
 let pageCount = 0;
 for (const app of APPS) {
   if (app.icon) execResize(app.icon, path.join(out, 'images', `${app.slug}.png`));
+  if (app.icon) app.v = createHash('sha1').update(fs.readFileSync(path.join(out, 'images', `${app.slug}.png`))).digest('hex').slice(0, 8);
   app.pages = appPages(app);
   const kinds = Object.keys(app.pages);
   if (!kinds.length) continue;
@@ -281,7 +265,7 @@ for (const app of APPS) {
       description: app.line,
       body: `<p class="crumbs"><a href="../">Home</a> › ${esc(app.name)}</p>
 <section class="app-hero">
-${iconHtml(app, 120, `../images/${app.slug}.png`)}
+${iconHtml(app, 120, `../images/${app.slug}.png?v=${app.v}`)}
 <div>
 <h1>${esc(app.name)}</h1>
 <p class="lead">${esc(app.line)}</p>
@@ -330,13 +314,13 @@ ${a.status ? `<p class="status">${esc(a.status)}</p>` : ''}
   const kinds = Object.keys(a.pages);
   const links = kinds.length
     ? `<p class="links"><a href="${a.slug}/">About</a> · ${kinds.map((k) => `<a href="${a.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}</p>`
-    : `<p class="links-soon">Privacy and support pages arrive with the launch.</p>`;
+    : '';
   return `<article class="card" style="--light:${a.color};--dark:${a.dark}">
-${iconHtml(a, 72, `images/${a.slug}.png`)}
+${iconHtml(a, 72, `images/${a.slug}.png?v=${a.v}`)}
 <div>
 <h3>${kinds.length ? `<a class="name" href="${a.slug}/">${esc(a.name)}</a>` : esc(a.name)}</h3>
 <p>${esc(a.line)}</p>
-<p class="status">${esc(a.status)}</p>
+${a.promise ? `<p class="promise">${esc(a.promise)}</p>\n` : ''}<p class="status">${esc(a.status)}</p>
 ${links}
 </div>
 </article>`;
@@ -352,11 +336,30 @@ ${c.apps.map(card).join('\n')}
 </section>`,
 ).join('\n');
 
-const DESCRIPTION = 'Lux Path Studios is a small, independent studio making apps that make life easier, better or more fun.';
+const SPOT = APPS.find((a) => a.slug === 'lumen');   // "Next up": swap this when another app nears launch
+const spotlight = `<section class="spotlight" aria-labelledby="spot-h" style="--light:${SPOT.color};--dark:${SPOT.dark}">
+${iconHtml(SPOT, 104, `images/${SPOT.slug}.png?v=${SPOT.v}`)}
+<div>
+<p class="eyebrow">Next up</p>
+<h2 id="spot-h"><a class="name" href="${SPOT.slug}/">${esc(SPOT.name)}</a></h2>
+<p>${esc(SPOT.spotlight ?? SPOT.line)}</p>
+<p class="status">${esc(SPOT.status)}</p>
+<p class="links"><a href="${SPOT.slug}/">About</a> · ${Object.keys(SPOT.pages).map((k) => `<a href="${SPOT.slug}/${k}/">${SHORT[k]}</a>`).join(' · ')}</p>
+</div>
+</section>`;
+const ideas = `<section class="shelf drawing-board" id="ideas" aria-labelledby="ideas-h">
+<h2 id="ideas-h">On the drawing board</h2>
+<p class="shelf-blurb">Ideas we’d love to build next.</p>
+<div class="cards">
+${IDEAS.map((i) => `<article class="card idea"><div><h3>${esc(i.name)}</h3><p>${esc(i.line)}</p><p class="status">Still an idea.</p></div></article>`).join('\n')}
+</div>
+</section>`;
+
+const DESCRIPTION = 'An independent app studio making games, learning tools, planners and faith apps for iPhone, iPad and Android. Made with care.';
 fs.writeFileSync(
   path.join(out, 'index.html'),
   page({
-    title: 'Lux Path Studios',
+    title: 'Lux Path Studios: Apps that make life easier, better and more fun',
     description: DESCRIPTION,
     body: `<figure class="hero">
 <video id="hero-video" controls playsinline preload="auto" poster="logo-animation-poster.jpg" style="max-width:100%;height:auto" aria-label="The Lux Path Studios logo animation">
@@ -366,21 +369,31 @@ fs.writeFileSync(
 <figcaption>Logo music piano samples: Headroom Piano by Bengt Nilsson (CC BY 4.0).</figcaption>
 </figure>
 <script src="hero.js?v=${HERO_V}" defer></script>
-<h1>Apps that make life easier, better or more fun.</h1>
-<p class="lead">Lux Path Studios is a small, independent studio, and we don’t stick to one kind of app. A family calendar, a baseball coach for young players, a chess teacher, a game to unwind with: if it can make someone’s day a little brighter, we want to build it.</p>
-<p class="name-note"><em>Lux</em> is Latin for light. That’s the idea behind everything we make: a little more light on your path.</p>
+<h1>Apps that make life easier, better and more fun.</h1>
+<p class="lead">We’re a small, independent studio, and we don’t stick to one kind of app. Games, learning tools, planners and more: if it can brighten someone’s day, we want to build it.</p>
+<p class="ctas"><a class="btn primary" href="#apps">See what we’re making</a> <a class="btn" href="mailto:${SUPPORT}">Say hello</a></p>
+<p class="name-note"><em>Lux</em> is Latin for light. Everything we make is meant to bring a little more of it to your day.</p>
+${spotlight}
+<nav class="shelf-nav" id="apps" aria-labelledby="nav-h">
+<p class="nav-label" id="nav-h">Browse by category</p>
+${CATEGORIES.map((c) => `<a href="#${c.id}">${esc(c.name)}</a>`).join('\n')}
+<a href="#ideas">On the drawing board</a>
+</nav>
+${shelves}
+${ideas}
 <h2 class="values-h">How we build</h2>
 <ul class="values">
 <li><strong>Made to help.</strong> Every app should make your day easier, better or more fun.</li>
-<li><strong>Made with care.</strong> Clear words, thoughtful design and the small details that make an app a pleasure to use.</li>
-<li><strong>Safe for the whole family.</strong> Nothing you’d be uncomfortable letting your kids see.</li>
-<li><strong>Respectful of your time and privacy.</strong> No tricks to keep you hooked, and only the information an app truly needs.</li>
+<li><strong>Made with care.</strong> Clear words, thoughtful design and the small details that make an app a joy to use.</li>
+<li><strong>Made for the whole family.</strong> Content you’d happily hand to your kids.</li>
+<li><strong>Fair with your time and data.</strong> No tricks to keep you hooked. Each app asks only for what it truly needs, and its privacy page says exactly what that is.</li>
 </ul>
-<nav class="shelf-nav" aria-label="App categories">
-${CATEGORIES.map((c) => `<a href="#${c.id}">${esc(c.name)}</a>`).join('\n')}
-</nav>
-${shelves}
-<p class="contact">Questions, ideas or help with an app? Email <a href="mailto:${SUPPORT}">${SUPPORT}</a>.</p>`,
+<section class="cta-band" aria-labelledby="custom-h">
+<h2 id="custom-h">Made for You</h2>
+<p>Have an idea that would make life easier for your team, club or small business? We build custom apps too, and we’d love to hear about it.</p>
+<p><a class="btn primary" href="mailto:${SUPPORT}">Email us</a></p>
+<p class="small">Questions or help with one of our apps? Same address: <a href="mailto:${SUPPORT}">${SUPPORT}</a></p>
+</section>`,
     color: '#2F6F8F',
     dark: '#8DBFD6',
     depth: 0,
