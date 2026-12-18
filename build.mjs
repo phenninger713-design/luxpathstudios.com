@@ -52,7 +52,10 @@ const CATEGORIES = [
       {
         slug: 'worship-path', name: 'Worship Path', status: SOON,
         line: 'Learn to pray out loud, in your own words, with four simple steps. Pray for others and send them a prayer card.',
-        draft: path.join(docs, 'Worship Path', 'docs', 'Privacy policy and support — draft.md'),
+        draft: path.join(docs, 'Worship Path', 'docs', 'Privacy policy and support — draft.md'), published: 'December 2026',
+        // The draft marks the 18 Dec additions "(new, Dec 18)" for review; the live page shows the words without the marks.
+        omit: [/\*\(new, Dec 18\)\* ?/g],
+        unwrap: [/\*\(new, Dec 18: (.*?)\)\*/g],
         icon: path.join(docs, 'Worship Path', 'assets', 'images', 'icon.png'),
         color: '#3A6B57', dark: '#8FC2AA',
       },
@@ -180,6 +183,7 @@ function markdown(md) {
 function draftPages(app) {
   let md = fs.readFileSync(app.draft, 'utf8').replace(/\r\n/g, '\n');
   for (const re of app.omit ?? []) md = md.replace(re, '');
+  for (const re of app.unwrap ?? []) md = md.replace(re, '$1');
   if (app.published) md = md.replace(/\[date published\]/g, app.published);   // its own date, when newer than the others
   const part = (n) => {
     const start = md.indexOf(`## Page ${n}:`);
