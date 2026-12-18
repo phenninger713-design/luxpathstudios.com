@@ -67,6 +67,7 @@ const CATEGORIES = [
       },
       {
         slug: 'scripture-shelf', name: 'Scripture Shelf', status: SOON,
+        draft: path.join(docs, 'Scripture Shelf', 'docs', 'Privacy policy and support — draft.md'), published: 'December 2026',
         line: 'A friendly, book-by-book guide to all 66 books of the Bible, with every verse a tap away.',
         icon: path.join(docs, 'Scripture Shelf', 'assets', 'images', 'icon.png'),
         color: '#8A5A1E', dark: '#E2B26F',
@@ -80,6 +81,7 @@ const CATEGORIES = [
     apps: [
       {
         slug: 'know-the-play', name: 'Know the Play', status: 'In development for iPad, iPhone and Android.',
+        draft: path.join(docs, 'Know the Play', 'docs', 'Privacy policy and support — draft.md'), published: 'December 2026',
         line: 'Baseball smarts for young players. See the game situation, tap where the ball goes, and learn every position on the field.',
         icon: path.join(docs, 'Know the Play', 'assets', 'images', 'icon.png'),
         color: '#1B3554', dark: '#FFC83D',
@@ -98,7 +100,10 @@ const CATEGORIES = [
         icon: path.join(docs, 'Rep Calendar App', 'app', 'assets', 'images', 'icon.png'),
         color: '#2B45E0', dark: '#9DABFF',
         // The app links here (Rep Calendar App › app › src › data › contact.ts).
-        files: { privacy: path.join(docs, 'Rep Calendar App', 'site', 'rephuddle', 'privacy', 'index.html') },
+        files: {
+          privacy: path.join(docs, 'Rep Calendar App', 'site', 'rephuddle', 'privacy', 'index.html'),
+          support: path.join(docs, 'Rep Calendar App', 'site', 'rephuddle', 'support', 'index.html'),
+        },
       },
     ],
   },
@@ -175,6 +180,7 @@ function markdown(md) {
 function draftPages(app) {
   let md = fs.readFileSync(app.draft, 'utf8').replace(/\r\n/g, '\n');
   for (const re of app.omit ?? []) md = md.replace(re, '');
+  if (app.published) md = md.replace(/\[date published\]/g, app.published);   // its own date, when newer than the others
   const part = (n) => {
     const start = md.indexOf(`## Page ${n}:`);
     if (start < 0) throw new Error(`No "## Page ${n}:" in ${app.draft}`);
