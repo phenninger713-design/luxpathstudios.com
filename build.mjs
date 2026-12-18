@@ -45,7 +45,7 @@ const CATEGORIES = [
       {
         slug: 'seasoned-faith', name: 'Seasoned Faith', status: SOON,
         line: 'Clear answers to big questions about God, Jesus and the Bible, with short daily lessons and a place to tell your own story.',
-        draft: path.join(docs, 'Seasoned Faith', 'docs', 'Privacy policy and support — draft.md'),
+        draft: path.join(docs, 'Seasoned Faith', 'docs', 'Privacy policy and support — draft.md'), published: 'December 2026',   // five points added 18 Dec (owner)
         icon: path.join(docs, 'Seasoned Faith', 'assets', 'images', 'icon.png'),
         color: '#2F6F8F', dark: '#8DBFD6',
       },
